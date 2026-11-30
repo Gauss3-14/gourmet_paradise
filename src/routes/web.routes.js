@@ -105,17 +105,6 @@ function renderError(res, estado, mensaje, detalle = "") {
     });
 }
 
-router.get("/login", (req, res) => {
-    if (req.session.user) {
-        return res.redirect(esAdmin(req.session.user) ? "/admin" : "/catalogo");
-    }
-    return res.render("login", {
-        title: "Iniciar sesión",
-        activo: "login",
-        tipo: req.query.tipo === "admin" ? "admin" : "cliente"
-    });
-});
-
 router.post("/login", iniciarSesion);
 router.post("/logout", cerrarSesion);
 

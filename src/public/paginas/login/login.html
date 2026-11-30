@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión — Gourmet Paradise</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/componentes.css">
+    <link rel="stylesheet" href="/paginas/login/login.css">
+</head>
+<body>
+<div class="contenedor">
+
+    <div class="login-cabecera">
+        <span class="login-logo">🍷</span>
+        <h1>Gourmet Paradise</h1>
+        <p class="subtitulo">Compra simulada, comunidad y soporte postventa</p>
+    </div>
+
+    <div class="formulario-login formulario-login-ancho">
+        <!-- method/action son el respaldo sin JavaScript: POST clásico + redirect -->
+        <form method="POST" action="/login" id="form-login">
+            <div class="tipo-selector">
+                <label class="tipo-opcion">
+                    <input type="radio" name="tipo" value="cliente" checked>
+                    <span class="tipo-icono">🛍️</span>
+                    <span class="tipo-texto">
+                        <strong>Cliente</strong>
+                        <small>Compra, reseñas y soporte</small>
+                    </span>
+                </label>
+                <label class="tipo-opcion">
+                    <input type="radio" name="tipo" value="admin">
+                    <span class="tipo-icono">🛠️</span>
+                    <span class="tipo-texto">
+                        <strong>Administrador</strong>
+                        <small>Ventas, pedidos y soporte</small>
+                    </span>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Correo electrónico</label>
+                <input type="email" id="email" name="email" class="form-control"
+                       placeholder="tu@correo.com" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="clave">Contraseña</label>
+                <input type="password" id="clave" name="clave" class="form-control"
+                       placeholder="123456" required>
+                <p class="form-ayuda">Contraseña demo del proyecto: <strong>123456</strong></p>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="btn-login">Ingresar</button>
+        </form>
+
+        <div class="demo-cuentas">
+            <p class="demo-titulo">Cuentas de demostración</p>
+            <ul>
+                <li><span class="chip chip-post">Cliente</span> beatriz.peralta@correo-demo.com</li>
+                <li><span class="chip chip-resena">Admin</span> admin.montenegro@ficticiomail.com</li>
+            </ul>
+            <p class="form-ayuda">Todas las cuentas usan la contraseña <code>123456</code>.</p>
+            <p class="form-ayuda">
+                Flujo demo: tienda → carrito → pago simulado → pedido → reseña o ticket de soporte.
+            </p>
+        </div>
+    </div>
+
+    <p class="pie-pagina">Gourmet Paradise · Node.js + Express + MongoDB</p>
+
+</div>
+
+<script type="module" src="/paginas/login/login.js"></script>
+</body>
+</html>

@@ -1,9 +1,8 @@
 const UsuariosModel = require("../models/usuariosModel.js");
 const RolesModel = require("../models/rolesModel.js");
 const { setFlash } = require("./helpers.js");
-
-// Contraseña única de demostración para todos los usuarios del proyecto.
-const CLAVE_DEMO = process.env.CLAVE_DEMO || "123456";
+const { ErrorNegocio } = require("./errores.js");
+const { verificarClave, CLAVE_DEMO } = require("./passwords.js");
 
 function esAdmin(usuario) {
     if (!usuario || !usuario.rol) return false;
@@ -53,64 +52,112 @@ function normalizarUsuario(usuario) {
     };
 }
 
+// Autentica contra la base y devuelve el usuario normalizado para la sesión.
+// Lanza ErrorNegocio con el status HTTP correcto si algo falla.
+async function autenticar({ email, clave, tipo }) {
+    const correo = String(email || "").trim().toLowerCase();
+    const password = String(clave || "");
+    const rol = tipo === "admin" ? "admin" : "cliente";
+
+    if (!correo || !password) {
+        throw new ErrorNegocio("Debes ingresar tu correo y la contraseña.", 400);
+    }
+
+    const usuario = await UsuariosModel.findOne({ email: correo }).lean();
+
+    // La contraseña se valida antes que el tipo de cuenta para no revelar
+    // qué correos existen ni cuáles son administradores.
+    if (!usuario) {
+        throw new ErrorNegocio("No existe una cuenta registrada con ese correo.", 401);
+    }
+
+    const claveCorrecta = await verificarClave(password, usuario.password_hash);
+    if (!claveCorrecta) {
+        throw new ErrorNegocio(
+            `Contraseña incorrecta. La contraseña demo del proyecto es ${CLAVE_DEMO}.`,
+            401
+        );
+    }
+
+    if (usuario.activo === false || usuario.estado === "inactivo") {
+        throw new ErrorNegocio("La cuenta está desactivada.", 403);
+    }
+
+    if (rol === "admin" && !esAdmin(usuario)) {
+        throw new ErrorNegocio("Ese correo no pertenece a un usuario administrador.", 403);
+    }
+    if (rol === "cliente" && esAdmin(usuario)) {
+        throw new ErrorNegocio("Ese correo es de administrador. Usa la pestaña Administrador.", 403);
+    }
+
+    // Los usuarios solo guardan { id_rol, nombre }; los permisos viven en "roles".
+    if (usuario.rol && usuario.rol.id_rol !== undefined) {
+        const rolCompleto = await RolesModel.findById(Number(usuario.rol.id_rol)).lean();
+        usuario.rol = {
+            ...usuario.rol,
+            permisos: (rolCompleto && rolCompleto.permisos) || usuario.rol.permisos || []
+        };
+    }
+
+    return normalizarUsuario(usuario);
+}
+
+function guardarSesion(req) {
+    return new Promise((resolve, reject) => {
+        req.session.save((error) => (error ? reject(error) : resolve()));
+    });
+}
+
+function regenerarSesion(req) {
+    return new Promise((resolve, reject) => {
+        req.session.regenerate((error) => (error ? reject(error) : resolve()));
+    });
+}
+
+function destruirSesion(req) {
+    return new Promise((resolve) => {
+        if (!req.session) return resolve();
+        req.session.destroy(() => resolve());
+    });
+}
+
+// Datos seguros para enviar al cliente: nunca incluye password_hash.
+function usuarioPublico(usuario) {
+    if (!usuario) return null;
+    return {
+        _id: usuario._id,
+        nombre_completo: usuario.nombre_completo,
+        nombre_usuario: usuario.nombre_usuario,
+        email: usuario.email,
+        avatar: usuario.avatar || null,
+        rol: usuario.rol || { id_rol: 1, nombre: "Cliente", permisos: [] },
+        es_admin: esAdmin(usuario),
+        es_cliente: esCliente(usuario),
+        puede_ver_pedidos: puedeVerPedidos(usuario),
+        puede_gestionar_pedidos: puedeGestionarPedidos(usuario)
+    };
+}
+
+// Inicio de sesión clásico (formulario POST + redirect) heredado del frontend EJS.
+// El nuevo frontend usa POST /api/auth/login.
 async function iniciarSesion(req, res) {
-    const correo = String(req.body.email || "").trim().toLowerCase();
-    const clave = String(req.body.clave || "");
-    const tipo = req.body.tipo === "admin" ? "admin" : "cliente";
-
-    if (!correo || !clave) {
-        setFlash(req, "error", "Debes ingresar tu correo y la contraseña demo.");
-        return res.redirect("/login");
-    }
-
-    if (clave !== CLAVE_DEMO) {
-        setFlash(req, "error", "Contraseña incorrecta. La contraseña demo del proyecto es 123456.");
-        return res.redirect("/login");
-    }
-
     try {
-        const usuario = await UsuariosModel.findOne({ email: correo }).lean();
-
-        if (!usuario) {
-            setFlash(req, "error", "No existe una cuenta registrada con ese correo.");
-            return res.redirect("/login");
-        }
-        if (usuario.activo === false || usuario.estado === "inactivo") {
-            setFlash(req, "error", "La cuenta está desactivada.");
-            return res.redirect("/login");
-        }
-
-        if (tipo === "admin" && !esAdmin(usuario)) {
-            setFlash(req, "error", "Ese correo no pertenece a un usuario administrador.");
-            return res.redirect("/login?tipo=admin");
-        }
-        if (tipo === "cliente" && esAdmin(usuario)) {
-            setFlash(req, "error", "Ese correo es de administrador. Usa la pestaña Administrador.");
-            return res.redirect("/login");
-        }
-
-        // Los usuarios solo guardan { id_rol, nombre }; los permisos viven en "roles".
-        if (usuario.rol && usuario.rol.id_rol !== undefined) {
-            const rolCompleto = await RolesModel.findById(Number(usuario.rol.id_rol)).lean();
-            usuario.rol = {
-                ...usuario.rol,
-                permisos: (rolCompleto && rolCompleto.permisos) || usuario.rol.permisos || []
-            };
-        }
-
-        req.session.user = normalizarUsuario(usuario);
-
-        req.session.save((error) => {
-            if (error) {
-                console.error("No se pudo guardar la sesión:", error);
-                return res.redirect("/login");
-            }
-            return res.redirect(esAdmin(usuario) ? "/admin" : "/catalogo");
+        const usuario = await autenticar({
+            email: req.body.email,
+            clave: req.body.clave,
+            tipo: req.body.tipo
         });
+
+        req.session.user = usuario;
+        await guardarSesion(req);
+
+        return res.redirect(esAdmin(usuario) ? "/admin" : "/catalogo");
     } catch (error) {
-        console.error("Error al iniciar sesión:", error);
-        setFlash(req, "error", "No se pudo iniciar sesión. Intenta nuevamente.");
-        return res.redirect("/login");
+        if (!(error instanceof ErrorNegocio)) {
+            console.error("Error al iniciar sesión:", error);
+        }
+        setFlash(req, "error", error.message || "No se pudo iniciar sesión. Intenta nuevamente.");
+        return res.redirect(req.body.tipo === "admin" ? "/login?tipo=admin" : "/login");
     }
 }
 
@@ -197,6 +244,11 @@ module.exports = {
     tienePermiso,
     puedeVerPedidos,
     puedeGestionarPedidos,
+    autenticar,
+    guardarSesion,
+    regenerarSesion,
+    destruirSesion,
+    usuarioPublico,
     iniciarSesion,
     cerrarSesion,
     requireAuth,

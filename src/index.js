@@ -1,4 +1,5 @@
 // Importamos Librerias
+const fs = require("fs");
 const path = require("path");
 const express = require("express");
 const mongoose = require("mongoose");
@@ -7,6 +8,7 @@ const MongoStore = require("connect-mongo").MongoStore;
 
 const connectDB = require("./database.js");
 const apiRoutes = require("./routes/index.routes.js");
+const authApiRoutes = require("./api/auth.routes.js");
 const webRoutes = require("./routes/web.routes.js");
 const helpers = require("./web/helpers.js");
 const { esAdmin, esStaff } = require("./web/auth.js");
@@ -69,6 +71,34 @@ app.get("/health", (req, res) => {
         db: mongoose.connection.readyState === 1 ? "connected" : "disconnected"
     });
 });
+
+// ---------------------------------------------------------------------------
+// Frontend estático: HTML + CSS + JS por componente (sin plantillas)
+// ---------------------------------------------------------------------------
+const PUBLIC_DIR = path.join(__dirname, "public");
+
+function enviarPagina(res, carpeta, archivo = carpeta) {
+    const ruta = path.join(PUBLIC_DIR, "paginas", carpeta, `${archivo}.html`);
+    if (!fs.existsSync(ruta)) {
+        return res.status(404).sendFile(path.join(PUBLIC_DIR, "paginas", "error", "error.html"));
+    }
+    return res.sendFile(ruta);
+}
+
+app.get("/login", (req, res) => {
+    if (req.session.user) {
+        return res.redirect(esAdmin(req.session.user) ? "/admin" : "/catalogo");
+    }
+    // El frontend EJS usaba flash; aquí se convierte en query para el toast.
+    const flash = helpers.tomarFlash(req);
+    if (flash) {
+        return res.redirect(`/login?error=${encodeURIComponent(flash.mensaje)}`);
+    }
+    return enviarPagina(res, "login");
+});
+
+// API JSON del nuevo frontend. Va antes del CRUD genérico para no chocar con el 404 de /api.
+app.use("/api/auth", authApiRoutes);
 
 // Rutas de la API REST
 app.use("/api", apiRoutes);

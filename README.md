@@ -61,6 +61,7 @@ La aplicación queda en http://localhost:3000.
 | `MONGO_URI` | `mongodb://localhost:27019/gourmet_paradise_db` |
 | `SESSION_SECRET` | `gourmet-paradise-demo-secret` |
 | `CLAVE_DEMO` | `123456` |
+| `PERMITIR_CLAVE_DEMO` | `true` (con `false` solo vale el hash de la base) |
 
 En Docker Compose, `MONGO_URI` se define como `mongodb://database:27017/gourmet_paradise_db`.
 
@@ -77,12 +78,46 @@ Abrir http://localhost:5000 e ingresar con una de las cuentas demo. La pantalla 
 | Cliente | `beatriz.peralta@correo-demo.com` | `123456` |
 | Administrador | `admin.montenegro@ficticiomail.com` | `123456` |
 
-Todas las cuentas de `usuarios` usan la contraseña demo `123456` (autenticación simplificada para el proyecto, sin bcrypt).
+La contraseña se valida contra el hash bcrypt guardado en `usuarios.password_hash`. Además, igual que el proyecto PHP de referencia, se acepta la contraseña demo `123456`. El atajo se desactiva con `PERMITIR_CLAVE_DEMO=false`.
 
 - **Cliente:** entra a `/catalogo` (tienda). Desde ahí puede comprar, ver sus pedidos y pasar a la comunidad o al soporte.
 - **Administrador:** entra a `/admin` y puede gestionar pedidos en `/admin/pedidos`, además de la bandeja completa de soporte.
 - Los usuarios con permisos `tickets.ver` / `tickets.responder` (roles de soporte, logística y sommelier) también ven todos los tickets.
 - Los usuarios con permisos `pedidos.ver` / `pedidos.actualizar_estado` (logística y soporte) acceden a la bandeja de pedidos.
+
+## Arquitectura del frontend
+
+El frontend nuevo es estático y habla con el backend por JSON:
+
+- **HTML sin datos**: solo estructura, en `src/public/paginas/<pagina>/`.
+- **JS por página y por componente**, con módulos ES nativos (sin bundler).
+- **CSS repartido**: `css/base.css` (global), `css/componentes.css` (compartido) y un `.css` por página.
+- **Datos**: siempre JSON desde `/api/auth`, `/api/tienda` y `/api/comunidad`.
+
+Cada página es una carpeta autocontenida:
+
+```
+src/public/paginas/login/
+├── login.html      # estructura
+├── login.js        # comportamiento
+└── login.css       # estilos propios
+```
+
+Los componentes reutilizables (`nav`, `toast`) son carpetas con un `<template>` en su `.html` y su `.js`. El JS clona la plantilla y rellena con `textContent`, nunca `innerHTML`, para evitar XSS.
+
+### Estado de la migración
+
+El frontend EJS anterior sigue disponible y **comparte la misma sesión**, así que la migración avanza página por página sin romper el flujo.
+
+| Fase | Contenido | Estado |
+| --- | --- | --- |
+| 0 | Rama y punto de retorno | ✅ |
+| 1 | Núcleo JS, login estático y `/api/auth` | ✅ |
+| 2 | API JSON de la tienda y la comunidad | ⏳ |
+| 3 | Catálogo, producto, carrito y checkout | ⏳ |
+| 4 | Pedidos y panel administrativo | ⏳ |
+| 5 | Comunidad, soporte, reseñas y perfil | ⏳ |
+| 6 | Retirar EJS y `web.routes.js` | ⏳ |
 
 ## Flujo completo: venta + postventa
 
@@ -155,19 +190,28 @@ El pago es **simulado**: no se conecta a una pasarela real.
 
 ```
 src/
-├── index.js                 # Express, EJS, sesiones, montaje de rutas
+├── index.js                 # Express, sesiones, rutas de páginas y montaje
+├── api/
+│   └── auth.routes.js       # /api/auth (login, logout, session)
 ├── routes/
-│   ├── index.routes.js      # API REST /api
-│   └── web.routes.js        # Rutas de páginas y acciones POST
+│   ├── index.routes.js      # API REST /api (CRUD de colecciones)
+│   └── web.routes.js        # Rutas EJS heredadas (en migración)
 ├── web/
-│   ├── auth.js              # Login/logout y permisos
+│   ├── auth.js              # Autenticación, sesión y permisos
+│   ├── passwords.js         # bcrypt + contraseña demo
+│   ├── errores.js           # ErrorNegocio (mensaje + status)
 │   ├── queries.js           # Consultas de comunidad y postventa
 │   ├── actions.js           # Mutaciones sociales y tickets
 │   ├── shopQueries.js       # Catálogo, carrito, cupones y pedidos
 │   ├── shopActions.js       # Carrito, checkout, entrega y estados
 │   └── helpers.js           # Fechas, decimales, badges, flash
-├── views/                   # Plantillas EJS (tienda, pedidos y comunidad)
-└── public/css/estilo.css    # Diseño base + estilos de tienda y postventa
+├── views/                   # Plantillas EJS heredadas (se retiran en la fase 6)
+└── public/
+    ├── index.html           # redirige según la sesión
+    ├── core/                # api.js, auth.js, plantilla.js, formato.js, arranque.js
+    ├── componentes/         # nav y toast (html + js)
+    ├── paginas/             # una carpeta por página (html + js + css)
+    └── css/                 # base.css y componentes.css
 ```
 
 ---
@@ -185,6 +229,24 @@ Base: `/api/<coleccion>`. Todas las colecciones exponen el mismo CRUD:
 | DELETE | `/api/<coleccion>/:id` | Eliminar |
 
 Además: `GET /health` (estado de la app y la DB).
+
+### Autenticación del frontend
+
+El frontend estático usa su propia API JSON. La sesión sigue siendo la cookie `httpOnly` guardada en la colección `sesiones`.
+
+| Método | Ruta | Acción |
+| --- | --- | --- |
+| `POST` | `/api/auth/login` | Inicia sesión. Devuelve `{ usuario, redirigir }` |
+| `POST` | `/api/auth/logout` | Cierra la sesión |
+| `GET` | `/api/auth/session` | Devuelve `{ usuario }`, o `{ usuario: null }` sin sesión |
+
+```bash
+curl -X POST http://localhost:5000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"beatriz.peralta@correo-demo.com","clave":"123456","tipo":"cliente"}'
+```
+
+La respuesta del usuario nunca incluye `password_hash`. `GET /api/usuarios` también lo excluye.
 
 ### Colecciones y tipo de `_id`
 

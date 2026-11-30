@@ -24,7 +24,7 @@ const resources = [
     { path: "categorias", model: CategoriasModel, idType: "number" },
     { path: "marcas", model: MarcasModel, idType: "number" },
     { path: "cupones", model: CuponesModel, idType: "number" },
-    { path: "usuarios", model: UsuariosModel, idType: "number" },
+    { path: "usuarios", model: UsuariosModel, idType: "number", excluir: "password_hash" },
     { path: "productos", model: ProductosModel, idType: "number" },
     { path: "pedidos", model: PedidosModel, idType: "number" },
     { path: "resenas", model: ResenasModel, idType: "number" },
@@ -51,10 +51,20 @@ async function nextNumericId(model) {
     return (ultimo ? Number(ultimo._id) : 0) + 1;
 }
 
-resources.forEach(({ path, model, idType }) => {
+// Oculta campos sensibles (por ejemplo password_hash) en la API pública.
+function ocultarCampos(documento, excluir) {
+    if (!excluir || !documento) return documento;
+    const plano = documento.toObject ? documento.toObject() : { ...documento };
+    delete plano[excluir];
+    return plano;
+}
+
+resources.forEach(({ path, model, idType, excluir }) => {
+    const sinCampo = (consulta) => (excluir ? consulta.select(`-${excluir}`) : consulta);
+
     // Listar
     router.get(`/${path}`, async (req, res) => {
-        const documentos = await model.find().lean();
+        const documentos = await sinCampo(model.find()).lean();
         res.json(documentos);
     });
 
@@ -64,7 +74,7 @@ resources.forEach(({ path, model, idType }) => {
         if (id === null) {
             return res.status(400).json({ error: "ID invalido" });
         }
-        const documento = await model.findById(id).lean();
+        const documento = await sinCampo(model.findById(id)).lean();
         if (!documento) {
             return res.status(404).json({ error: "No encontrado" });
         }
@@ -80,7 +90,7 @@ resources.forEach(({ path, model, idType }) => {
             delete body._id;
         }
         const documento = await model.create(body);
-        res.status(201).json(documento);
+        res.status(201).json(ocultarCampos(documento, excluir));
     });
 
     // Actualizar
@@ -98,7 +108,7 @@ resources.forEach(({ path, model, idType }) => {
         if (!documento) {
             return res.status(404).json({ error: "No encontrado" });
         }
-        res.json(documento);
+        res.json(ocultarCampos(documento, excluir));
     });
 
     // Eliminar
