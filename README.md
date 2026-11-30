@@ -113,7 +113,7 @@ El frontend EJS anterior sigue disponible y **comparte la misma sesión**, así 
 | --- | --- | --- |
 | 0 | Rama y punto de retorno | ✅ |
 | 1 | Núcleo JS, login estático y `/api/auth` | ✅ |
-| 2 | API JSON de la tienda y la comunidad | ⏳ |
+| 2 | API JSON de la tienda y la comunidad | 🔄 tienda y admin listos; comunidad pendiente |
 | 3 | Catálogo, producto, carrito y checkout | ⏳ |
 | 4 | Pedidos y panel administrativo | ⏳ |
 | 5 | Comunidad, soporte, reseñas y perfil | ⏳ |
@@ -247,6 +247,36 @@ curl -X POST http://localhost:5000/api/auth/login \
 ```
 
 La respuesta del usuario nunca incluye `password_hash`. `GET /api/usuarios` también lo excluye.
+
+### Tienda
+
+| Método | Ruta | Acción |
+| --- | --- | --- |
+| `GET` | `/api/tienda/catalogo` | Catálogo con `q`, `categoria`, `orden`, `pagina` |
+| `GET` | `/api/tienda/categorias` | Categorías activas |
+| `GET` | `/api/tienda/productos/:slug` | Producto, variantes, reseñas y relacionados |
+| `GET` | `/api/tienda/carrito` | Carrito, totales, cupón y direcciones |
+| `POST` | `/api/tienda/carrito/items` | Agregar `{ id_variante, cantidad }` |
+| `PATCH` | `/api/tienda/carrito/items/:id` | Cambiar cantidad |
+| `DELETE` | `/api/tienda/carrito/items/:id` | Quitar presentación |
+| `DELETE` | `/api/tienda/carrito` | Vaciar carrito |
+| `POST` | `/api/tienda/carrito/cupon` | Aplicar `{ codigo }` |
+| `DELETE` | `/api/tienda/carrito/cupon` | Quitar cupón |
+| `POST` | `/api/tienda/checkout` | Crear el pedido como `PAGADO` |
+| `GET` | `/api/tienda/pedidos` | Pedidos del usuario |
+| `GET` | `/api/tienda/pedidos/:id` | Detalle (404 si no es propio) |
+| `POST` | `/api/tienda/pedidos/:id/entregar` | Confirmar recepción |
+| `POST` | `/api/tienda/pedidos/:id/reordenar` | Volver a comprar |
+
+### Administración
+
+| Método | Ruta | Permiso |
+| --- | --- | --- |
+| `GET` | `/api/admin/metricas` | Administrador |
+| `GET` | `/api/admin/pedidos` | `pedidos.ver` |
+| `PATCH` | `/api/admin/pedidos/:id/estado` | `pedidos.actualizar_estado` |
+
+Todos los endpoints de la tienda exigen sesión, igual que el frontend anterior. Códigos de respuesta: `401` sin sesión, `403` sin permiso, `404` no existe o no te pertenece, `409` stock insuficiente o estado no permitido.
 
 ### Colecciones y tipo de `_id`
 
