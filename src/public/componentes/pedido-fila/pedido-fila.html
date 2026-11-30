@@ -1,0 +1,18 @@
+<template id="tpl-pedido-fila">
+    <tr>
+        <td>
+            <strong data-campo="numero"></strong>
+            <div class="texto-suave" data-campo="pago"></div>
+        </td>
+        <td data-label="Cliente" data-campo="cliente">
+            <span data-campo="cliente-nombre"></span>
+            <div class="texto-suave" data-campo="cliente-email"></div>
+        </td>
+        <td data-label="Fecha" data-campo="fecha"></td>
+        <td data-label="Productos" data-campo="productos"></td>
+        <td data-label="Total"><strong data-campo="total"></strong></td>
+        <td data-label="Pago" data-campo="metodo"></td>
+        <td data-label="Estado" data-campo="estado"></td>
+        <td data-campo="accion"><a class="btn btn-secondary btn-sm">Abrir</a></td>
+    </tr>
+</template>

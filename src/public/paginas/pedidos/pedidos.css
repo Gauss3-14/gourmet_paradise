@@ -1,0 +1,7 @@
+/* Estilos propios de "Mis pedidos".
+   Pestañas y tabla son compartidas y viven en /css/componentes.css
+   hasta la fase 6. */
+
+#pedidos-tabla:empty {
+    display: none;
+}

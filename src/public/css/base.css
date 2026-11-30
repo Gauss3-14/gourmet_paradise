@@ -8,6 +8,12 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
+/* El atributo hidden debe ganar siempre: las clases con display propio
+   (por ejemplo .btn) lo sobrescribirían. */
+[hidden] {
+    display: none !important;
+}
+
 body {
     background-color: #f1f5f9;
     color: #1e293b;

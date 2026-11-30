@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedido — Gourmet Paradise</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/componentes.css">
+    <link rel="stylesheet" href="/paginas/pedido/pedido.css">
+</head>
+<body>
+<div class="contenedor">
+    <div id="nav"></div>
+
+    <div class="subtitulo-acciones">
+        <a href="/pedidos" class="enlace-volver" id="volver">← Volver a mis pedidos</a>
+    </div>
+
+    <div class="alerta alerta-exito" id="alerta-nuevo" hidden>
+        ¡Compra simulada procesada! Tu pedido fue registrado y el pago quedó aprobado.
+    </div>
+
+    <div class="empty-state" id="pedido-error" hidden>
+        <span class="icono">📦</span>
+        <p id="pedido-error-texto">No encontramos este pedido.</p>
+        <a href="/pedidos" class="btn btn-primary btn-sm">Ver mis pedidos</a>
+    </div>
+
+    <div id="pedido-contenido" hidden>
+        <div class="pedido-cabecera panel-lateral">
+            <div>
+                <span class="texto-suave">Pedido</span>
+                <h2 id="pedido-numero"></h2>
+                <div class="pedido-meta" id="pedido-meta"></div>
+            </div>
+            <div class="pedido-cabecera-estado">
+                <span id="pedido-estado"></span>
+                <strong class="pedido-total" id="pedido-total"></strong>
+            </div>
+        </div>
+
+        <div class="layout-social">
+            <section class="columna-principal">
+                <div class="panel-lateral">
+                    <div class="titulo-seccion">
+                        <div>
+                            <h2>Productos del pedido</h2>
+                            <p class="subtitulo" id="pedido-lineas"></p>
+                        </div>
+                        <a class="btn btn-primary btn-sm" id="btn-resena" hidden>Escribir reseña</a>
+                    </div>
+
+                    <div class="tabla-contenedor tabla-contenedor-cards">
+                        <table class="tabla-pedido">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Presentación</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio</th>
+                                    <th>Subtotal</th>
+                                    <th id="th-postventa" hidden>Postventa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pedido-items"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel-lateral">
+                    <h3>Historial del pedido</h3>
+                    <div class="timeline" id="timeline"></div>
+                </div>
+            </section>
+
+            <aside class="sidebar">
+                <div class="panel-lateral">
+                    <h3>Resumen</h3>
+                    <div id="resumen"></div>
+                    <p class="form-ayuda" id="resumen-cupon" hidden></p>
+                </div>
+
+                <div class="panel-lateral">
+                    <h3>Entrega</h3>
+                    <div id="entrega"></div>
+                    <p class="form-ayuda" id="entrega-notas" hidden></p>
+                </div>
+
+                <div class="panel-lateral" id="panel-cliente" hidden>
+                    <h3>Cliente</h3>
+                    <div id="cliente"></div>
+                </div>
+
+                <div class="panel-lateral">
+                    <h3>Acciones</h3>
+                    <div id="acciones"></div>
+                </div>
+
+                <div class="panel-lateral" id="panel-admin" hidden>
+                    <h3>Gestión administrativa</h3>
+                    <form class="form-estado" id="form-estado">
+                        <div class="form-group">
+                            <label for="estado">Cambiar estado</label>
+                            <select id="estado" name="estado" class="form-control"></select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block btn-sm" id="btn-estado">
+                            Actualizar estado
+                        </button>
+                        <p class="form-ayuda" id="ayuda-estado"></p>
+                    </form>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="/paginas/pedido/pedido.js"></script>
+</body>
+</html>

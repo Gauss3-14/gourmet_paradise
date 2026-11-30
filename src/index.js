@@ -104,6 +104,10 @@ app.get("/login", (req, res) => {
 app.get("/catalogo", (req, res) => enviarPagina(res, "catalogo"));
 app.get("/producto/:slug", (req, res) => enviarPagina(res, "producto"));
 app.get("/carrito", (req, res) => enviarPagina(res, "carrito"));
+app.get("/pedidos", (req, res) => enviarPagina(res, "pedidos"));
+app.get("/pedido/:id", (req, res) => enviarPagina(res, "pedido"));
+app.get("/admin", (req, res) => enviarPagina(res, "admin"));
+app.get("/admin/pedidos", (req, res) => enviarPagina(res, "admin-pedidos"));
 
 // API JSON del nuevo frontend. Va antes del CRUD genérico para no chocar con el 404 de /api.
 app.use("/api/auth", authApiRoutes);

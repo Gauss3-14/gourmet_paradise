@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel administrativo — Gourmet Paradise</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/componentes.css">
+    <link rel="stylesheet" href="/paginas/admin/admin.css">
+</head>
+<body>
+<div class="contenedor">
+    <div id="nav"></div>
+
+    <div class="titulo-seccion">
+        <div>
+            <h2>Panel administrativo</h2>
+            <p class="subtitulo">Ventas, comunidad, soporte y actividad postventa en un solo panel</p>
+        </div>
+        <div class="nav-links">
+            <a href="/admin/pedidos" class="btn btn-primary btn-sm">Bandeja de pedidos</a>
+            <a href="/soporte" class="btn btn-secondary btn-sm">Bandeja de soporte</a>
+            <a href="/comunidad" class="btn btn-secondary btn-sm">Ver comunidad</a>
+        </div>
+    </div>
+
+    <div class="stats-grid" id="stats"></div>
+
+    <div class="admin-grid">
+        <section class="panel-lateral">
+            <div class="titulo-seccion">
+                <div>
+                    <h2>Últimos pedidos</h2>
+                    <p class="subtitulo">Compras simuladas y su estado actual</p>
+                </div>
+                <a href="/admin/pedidos" class="enlace-accion">Ver todos →</a>
+            </div>
+            <div id="ultimos-pedidos"></div>
+        </section>
+
+        <section class="panel-lateral">
+            <div class="titulo-seccion">
+                <div>
+                    <h2>Últimos tickets</h2>
+                    <p class="subtitulo">Solicitudes que requieren seguimiento</p>
+                </div>
+                <a href="/soporte" class="enlace-accion">Ver todos →</a>
+            </div>
+            <div id="ultimos-tickets"></div>
+        </section>
+    </div>
+
+    <div class="admin-grid">
+        <section class="panel-lateral">
+            <div class="titulo-seccion">
+                <div>
+                    <h2>Últimas publicaciones</h2>
+                    <p class="subtitulo">Actividad reciente de la comunidad</p>
+                </div>
+                <a href="/comunidad" class="enlace-accion">Ver feed →</a>
+            </div>
+            <ul class="lista-admin" id="ultimas-publicaciones"></ul>
+        </section>
+
+        <section class="panel-lateral">
+            <div class="titulo-seccion">
+                <div>
+                    <h2>Stock bajo</h2>
+                    <p class="subtitulo">Presentaciones con 5 unidades o menos</p>
+                </div>
+                <a href="/catalogo" class="enlace-accion">Ver tienda →</a>
+            </div>
+            <div id="stock-bajo"></div>
+        </section>
+    </div>
+</div>
+
+<script type="module" src="/paginas/admin/admin.js"></script>
+</body>
+</html>

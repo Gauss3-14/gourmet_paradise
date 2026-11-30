@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedidos — Gourmet Paradise</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/componentes.css">
+    <link rel="stylesheet" href="/paginas/admin-pedidos/admin-pedidos.css">
+</head>
+<body>
+<div class="contenedor">
+    <div id="nav"></div>
+
+    <div class="titulo-seccion">
+        <div>
+            <h2>Bandeja de pedidos</h2>
+            <p class="subtitulo">Gestiona los pedidos de la tienda y su avance postventa</p>
+        </div>
+        <div class="nav-links">
+            <a href="/admin" class="btn btn-secondary btn-sm">← Panel</a>
+            <a href="/catalogo" class="btn btn-primary btn-sm">Ver tienda</a>
+        </div>
+    </div>
+
+    <div class="stats-grid" id="stats"></div>
+
+    <form method="GET" action="/admin/pedidos" class="filtros-fila">
+        <div class="form-group filtro-busqueda">
+            <label for="q">Buscar</label>
+            <input type="text" id="q" name="q" class="form-control"
+                   placeholder="Número, cliente o correo...">
+        </div>
+        <div class="form-group">
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado" class="form-control">
+                <option value="todos">Todos</option>
+                <option value="PENDIENTE">Pendiente</option>
+                <option value="PAGADO">Pagado</option>
+                <option value="EN_PREPARACION">En preparación</option>
+                <option value="ENVIADO">Enviado</option>
+                <option value="ENTREGADO">Entregado</option>
+                <option value="CANCELADO">Cancelado</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+        </div>
+        <div class="form-group">
+            <a href="/admin/pedidos" class="btn btn-secondary">Limpiar</a>
+        </div>
+    </form>
+
+    <div class="empty-state" id="pedidos-vacio" hidden>
+        <span class="icono">📦</span>
+        <p>No hay pedidos con esos filtros.</p>
+    </div>
+
+    <div class="tabla-contenedor tabla-contenedor-cards" id="pedidos-tabla" hidden>
+        <table class="tabla-admin-pedidos">
+            <thead>
+                <tr>
+                    <th>Pedido</th>
+                    <th>Cliente</th>
+                    <th>Fecha</th>
+                    <th>Productos</th>
+                    <th>Total</th>
+                    <th>Pago</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="pedidos-items"></tbody>
+        </table>
+    </div>
+
+    <div id="paginacion"></div>
+</div>
+
+<script type="module" src="/paginas/admin-pedidos/admin-pedidos.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+/* Estilos propios del detalle de pedido.
+   La tabla, el historial y el layout son compartidos y viven en
+   /css/componentes.css hasta la fase 6. */
+
+.pedido-meta {
+    flex-wrap: wrap;
+    gap: 6px 14px;
+}
+
+#acciones .btn + .btn,
+#acciones .btn + .form-ayuda {
+    margin-top: 8px;
+}

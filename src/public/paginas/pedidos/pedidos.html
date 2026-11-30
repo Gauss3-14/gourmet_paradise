@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis pedidos — Gourmet Paradise</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/componentes.css">
+    <link rel="stylesheet" href="/paginas/pedidos/pedidos.css">
+</head>
+<body>
+<div class="contenedor">
+    <div id="nav"></div>
+
+    <div class="titulo-seccion">
+        <div>
+            <h2>Mis pedidos</h2>
+            <p class="subtitulo">Sigue tus compras, confirma la recepción y accede a la postventa</p>
+        </div>
+        <a href="/catalogo" class="btn btn-primary">+ Seguir comprando</a>
+    </div>
+
+    <div class="tabs" id="tabs-pedidos"></div>
+
+    <div class="empty-state" id="pedidos-vacio" hidden>
+        <span class="icono">📦</span>
+        <p>No tienes pedidos en esta sección.</p>
+        <a href="/catalogo" class="btn btn-primary btn-sm">Explorar la tienda</a>
+    </div>
+
+    <div class="tabla-contenedor tabla-contenedor-cards" id="pedidos-tabla" hidden>
+        <table class="tabla-mis-pedidos">
+            <thead>
+                <tr>
+                    <th>Pedido</th>
+                    <th>Fecha</th>
+                    <th>Productos</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="pedidos-items"></tbody>
+        </table>
+    </div>
+
+    <div id="paginacion"></div>
+</div>
+
+<script type="module" src="/paginas/pedidos/pedidos.js"></script>
+</body>
+</html>

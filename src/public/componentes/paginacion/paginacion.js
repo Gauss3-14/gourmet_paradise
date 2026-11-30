@@ -12,11 +12,11 @@ function urlConPagina(base, filtros, pagina) {
     return `${base}?${parametros.toString()}`;
 }
 
-export async function crearPaginacion({ pagina, totalPaginas, filtros, base = "/catalogo" }) {
+export async function crearPaginacion({ pagina, totalPaginas, filtros, base = "/catalogo", detalle = "" }) {
     if (!totalPaginas || totalPaginas <= 1) return null;
 
     const fragmento = await hidratar("paginacion", {
-        info: `Página ${pagina} de ${totalPaginas}`
+        info: `Página ${pagina} de ${totalPaginas}${detalle ? ` · ${detalle}` : ""}`
     });
 
     const anterior = fragmento.querySelector('[data-campo="anterior"]');

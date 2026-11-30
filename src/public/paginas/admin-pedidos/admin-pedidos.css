@@ -1,0 +1,11 @@
+/* Estilos propios de la bandeja de pedidos.
+   La tabla administrativa y las tarjetas de métricas son compartidas y viven
+   en /css/componentes.css hasta la fase 6. */
+
+.filtros-fila {
+    flex-wrap: wrap;
+}
+
+#pedidos-tabla:empty {
+    display: none;
+}
