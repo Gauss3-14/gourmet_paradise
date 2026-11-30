@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Producto — Gourmet Paradise</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/componentes.css">
+    <link rel="stylesheet" href="/paginas/producto/producto.css">
+</head>
+<body>
+<div class="contenedor">
+    <div id="nav"></div>
+
+    <div class="subtitulo-acciones">
+        <a href="/catalogo" class="enlace-volver">← Volver a la tienda</a>
+    </div>
+
+    <div class="empty-state" id="producto-error" hidden>
+        <span class="icono">🍷</span>
+        <p id="producto-error-texto">No encontramos este producto.</p>
+        <a href="/catalogo" class="btn btn-primary btn-sm">Ver el catálogo</a>
+    </div>
+
+    <div id="producto-contenido" hidden>
+        <div class="producto-detalle">
+            <section class="producto-principal panel-lateral">
+                <div class="producto-cabecera">
+                    <div>
+                        <span class="card-categoria" id="producto-categoria"></span>
+                        <h2 id="producto-nombre"></h2>
+                        <p class="texto-suave" id="producto-marca" hidden>
+                            Marca: <strong id="producto-marca-nombre"></strong>
+                        </p>
+                    </div>
+                    <div class="producto-rating producto-rating-lg">
+                        <span class="estrellas" id="producto-estrellas"></span>
+                        <strong id="producto-promedio"></strong>
+                        <span class="texto-suave" id="producto-total-resenas"></span>
+                    </div>
+                </div>
+
+                <p class="producto-descripcion" id="producto-descripcion"></p>
+                <div class="producto-datos" id="producto-datos"></div>
+            </section>
+
+            <aside class="producto-compra panel-lateral">
+                <h3>Elige tu presentación</h3>
+
+                <div class="empty-state" id="sin-variantes" hidden>
+                    <span class="icono">📦</span>
+                    <p>Este producto todavía no tiene presentaciones disponibles.</p>
+                </div>
+
+                <div class="variantes-lista" id="variantes"></div>
+
+                <a href="/carrito" class="btn btn-primary btn-block" id="ir-carrito">Ir al carrito</a>
+            </aside>
+        </div>
+
+        <section class="panel-lateral resenas-producto">
+            <div class="titulo-seccion">
+                <div>
+                    <h2>Reseñas del producto</h2>
+                    <p class="subtitulo">Opiniones de la comunidad, con compra verificada cuando corresponde</p>
+                </div>
+                <a class="btn btn-secondary btn-sm" id="btn-resenar" hidden>Escribir reseña</a>
+            </div>
+
+            <div id="resenas"></div>
+
+            <div class="empty-state" id="sin-resenas" hidden>
+                <span class="icono">⭐</span>
+                <p>Todavía no hay reseñas de este producto.</p>
+            </div>
+        </section>
+
+        <section class="panel-lateral" id="seccion-publicaciones" hidden>
+            <div class="titulo-seccion">
+                <div>
+                    <h2>Conversaciones sobre este producto</h2>
+                    <p class="subtitulo">Publicaciones de la comunidad</p>
+                </div>
+                <a class="enlace-accion" href="/comunidad?tab=resenas">Ver comunidad →</a>
+            </div>
+            <div id="publicaciones"></div>
+        </section>
+
+        <section class="relacionados" id="seccion-relacionados" hidden>
+            <div class="titulo-seccion">
+                <div>
+                    <h2>También te puede gustar</h2>
+                    <p class="subtitulo">Más productos de la misma categoría</p>
+                </div>
+            </div>
+            <div class="grid-catalogo" id="relacionados"></div>
+        </section>
+    </div>
+</div>
+
+<script type="module" src="/paginas/producto/producto.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+/* Estilos propios del detalle de producto.
+   Los estilos de variantes, reseñas y tarjetas son compartidos y viven en
+   /css/componentes.css hasta la fase 6. */
+
+.producto-detalle {
+    align-items: start;
+}
+
+#producto-descripcion:empty {
+    display: none;
+}
+
+#producto-datos:empty {
+    display: none;
+}

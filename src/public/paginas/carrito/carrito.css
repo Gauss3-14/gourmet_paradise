@@ -1,0 +1,16 @@
+/* Estilos propios del carrito.
+   La tabla, las líneas de totales y el layout son compartidos y viven en
+   /css/componentes.css hasta la fase 6. */
+
+#carrito-contenido:empty {
+    display: none;
+}
+
+.cupon-aplicado {
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+#cupon-mensaje:empty {
+    display: none;
+}

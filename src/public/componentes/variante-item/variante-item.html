@@ -1,0 +1,18 @@
+<template id="tpl-variante-item">
+    <div class="variante-item">
+        <div class="variante-info">
+            <strong data-campo="presentacion"></strong>
+            <span class="texto-suave"><code data-campo="sku"></code></span>
+            <div class="variante-precio">
+                <span class="precio-actual" data-campo="precio"></span>
+                <span class="precio-tachado" data-campo="precio-regular"></span>
+            </div>
+            <span class="stock-tag" data-campo="stock"></span>
+        </div>
+
+        <form class="variante-form">
+            <input type="number" class="form-control input-cantidad" value="1" min="1">
+            <button type="submit" class="btn btn-success btn-sm">+ Agregar</button>
+        </form>
+    </div>
+</template>

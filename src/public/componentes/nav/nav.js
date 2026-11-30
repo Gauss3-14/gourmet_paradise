@@ -106,3 +106,11 @@ export async function montarNav(contenedor, usuario) {
 
     contenedor.replaceChildren(fragmento);
 }
+
+// Actualiza el contador del carrito sin recargar la página.
+export function actualizarContadorCarrito(cantidad) {
+    const chip = document.querySelector("[data-nav-carrito]");
+    if (!chip) return;
+    const total = Number(cantidad) || 0;
+    chip.textContent = total > 0 ? `🛒 Carrito (${total})` : "🛒 Carrito";
+}

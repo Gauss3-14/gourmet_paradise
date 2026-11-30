@@ -100,6 +100,11 @@ app.get("/login", (req, res) => {
     return enviarPagina(res, "login");
 });
 
+// Páginas migradas a HTML + JS estático.
+app.get("/catalogo", (req, res) => enviarPagina(res, "catalogo"));
+app.get("/producto/:slug", (req, res) => enviarPagina(res, "producto"));
+app.get("/carrito", (req, res) => enviarPagina(res, "carrito"));
+
 // API JSON del nuevo frontend. Va antes del CRUD genérico para no chocar con el 404 de /api.
 app.use("/api/auth", authApiRoutes);
 app.use("/api/tienda", tiendaApiRoutes);

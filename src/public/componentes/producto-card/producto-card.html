@@ -1,0 +1,24 @@
+<template id="tpl-producto-card">
+    <article class="card-producto">
+        <div>
+            <span class="card-categoria" data-campo="categoria"></span>
+            <h2 class="card-titulo"><a data-campo="enlace"></a></h2>
+            <div class="card-presentacion" data-campo="presentacion"></div>
+            <div class="card-notas" data-campo="notas"></div>
+
+            <div class="producto-rating">
+                <span class="estrellas" data-campo="estrellas"></span>
+                <span class="texto-suave" data-campo="resenas"></span>
+            </div>
+
+            <div class="card-precio" data-campo="precio"></div>
+            <div class="producto-stock-linea">
+                <span class="stock-tag" data-campo="stock"></span>
+            </div>
+        </div>
+
+        <div class="grupo-acciones">
+            <a class="btn btn-primary btn-sm" data-campo="boton">Ver producto</a>
+        </div>
+    </article>
+</template>

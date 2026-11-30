@@ -1,0 +1,13 @@
+/* Estilos propios del catálogo.
+   Los estilos compartidos (hero, chips, tarjetas, grilla) viven en
+   /css/componentes.css y se retirarán de allí en la fase 6. */
+
+.catalogo-accion {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.grid-catalogo:empty {
+    display: none;
+}

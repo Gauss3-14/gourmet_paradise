@@ -1,0 +1,27 @@
+<template id="tpl-carrito-item">
+    <tr>
+        <td>
+            <a data-campo="enlace"><strong data-campo="nombre"></strong></a>
+            <div class="texto-suave" data-campo="categoria"></div>
+        </td>
+        <td data-label="Presentación">
+            <span data-campo="presentacion"></span>
+            <div class="texto-suave"><code data-campo="sku"></code></div>
+        </td>
+        <td data-label="Precio unit.">
+            <span data-campo="precio"></span>
+            <div class="texto-suave" data-campo="precio-regular"></div>
+        </td>
+        <td data-label="Cantidad">
+            <form class="cantidad-form">
+                <input type="number" class="form-control input-cantidad" min="1">
+                <button type="submit" class="btn btn-secondary btn-sm">Actualizar</button>
+            </form>
+            <div class="texto-suave" data-campo="stock"></div>
+        </td>
+        <td data-label="Subtotal"><strong data-campo="subtotal"></strong></td>
+        <td>
+            <button type="button" class="btn btn-danger btn-sm" data-accion="quitar">Quitar</button>
+        </td>
+    </tr>
+</template>

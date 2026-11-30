@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda — Gourmet Paradise</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/componentes.css">
+    <link rel="stylesheet" href="/paginas/catalogo/catalogo.css">
+</head>
+<body>
+<div class="contenedor">
+    <div id="nav"></div>
+
+    <div class="titulo-seccion">
+        <div>
+            <h2>Tienda Gourmet</h2>
+            <p class="subtitulo">Compra simulada, reseñas verificadas y soporte postventa en un solo lugar</p>
+        </div>
+        <div id="accion-carrito" class="catalogo-accion"></div>
+    </div>
+
+    <div class="catalogo-hero">
+        <div>
+            <span class="chip chip-verificado">Compra demo segura</span>
+            <h3>Del catálogo a tu mesa, y de tu mesa a la comunidad</h3>
+            <p>
+                Elige tus productos, confirma un pago simulado y recibe tu pedido.
+                Después podrás dejar una reseña verificada o abrir un ticket asociado.
+            </p>
+        </div>
+        <div class="catalogo-hero-pasos">
+            <span>1. Elige</span>
+            <span>2. Compra</span>
+            <span>3. Recibe</span>
+            <span>4. Reseña</span>
+        </div>
+    </div>
+
+    <form method="GET" action="/catalogo" class="filtros-fila filtros-catalogo" id="form-filtros">
+        <div class="form-group filtro-busqueda">
+            <label for="q">Buscar</label>
+            <input type="text" id="q" name="q" class="form-control" placeholder="Café, pisco, chocolate...">
+        </div>
+        <div class="form-group">
+            <label for="categoria">Categoría</label>
+            <select id="categoria" name="categoria" class="form-control">
+                <option value="">Todas</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="orden">Ordenar por</label>
+            <select id="orden" name="orden" class="form-control">
+                <option value="relevancia">Relevancia</option>
+                <option value="nuevos">Más nuevos</option>
+                <option value="precio_asc">Menor precio</option>
+                <option value="precio_desc">Mayor precio</option>
+                <option value="nombre">Nombre</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+        </div>
+        <div class="form-group">
+            <a href="/catalogo" class="btn btn-secondary">Limpiar</a>
+        </div>
+    </form>
+
+    <div class="chips-categorias" id="chips-categorias"></div>
+    <div class="resultado-conteo" id="resultado-conteo"></div>
+
+    <div class="grid-catalogo" id="grid-catalogo"></div>
+
+    <div class="empty-state" id="estado-vacio" hidden>
+        <span class="icono">🍷</span>
+        <p>No encontramos productos con esos filtros.</p>
+        <a href="/catalogo" class="btn btn-primary btn-sm">Ver todo el catálogo</a>
+    </div>
+
+    <div id="paginacion"></div>
+</div>
+
+<script type="module" src="/paginas/catalogo/catalogo.js"></script>
+</body>
+</html>
