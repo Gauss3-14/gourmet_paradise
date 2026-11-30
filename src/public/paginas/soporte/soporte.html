@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soporte — Gourmet Paradise</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/componentes.css">
+    <link rel="stylesheet" href="/paginas/soporte/soporte.css">
+</head>
+<body>
+<div class="contenedor">
+    <div id="nav"></div>
+
+    <div class="titulo-seccion">
+        <div>
+            <h2 id="soporte-titulo">Soporte</h2>
+            <p class="subtitulo" id="soporte-subtitulo"></p>
+        </div>
+        <a href="/soporte/nuevo" class="btn btn-primary">+ Nuevo ticket</a>
+    </div>
+
+    <div class="tabs" id="tabs-soporte"></div>
+
+    <div class="empty-state" id="soporte-vacio" hidden>
+        <span class="icono">🎧</span>
+        <p>No hay tickets en esta sección.</p>
+        <a href="/soporte/nuevo" class="btn btn-primary btn-sm">Crear un ticket</a>
+    </div>
+
+    <div class="tabla-contenedor" id="soporte-tabla" hidden>
+        <table>
+            <thead>
+                <tr id="soporte-cabecera"></tr>
+            </thead>
+            <tbody id="soporte-items"></tbody>
+        </table>
+    </div>
+</div>
+
+<script type="module" src="/paginas/soporte/soporte.js"></script>
+</body>
+</html>

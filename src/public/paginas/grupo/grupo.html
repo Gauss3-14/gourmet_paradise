@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grupo — Gourmet Paradise</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/componentes.css">
+    <link rel="stylesheet" href="/paginas/grupo/grupo.css">
+</head>
+<body>
+<div class="contenedor">
+    <div id="nav"></div>
+
+    <div class="subtitulo-acciones">
+        <a href="/grupos" class="enlace-volver">← Volver a grupos</a>
+    </div>
+
+    <div class="empty-state" id="grupo-error" hidden>
+        <span class="icono">👥</span>
+        <p>No encontramos este grupo.</p>
+        <a href="/grupos" class="btn btn-primary btn-sm">Ver todos los grupos</a>
+    </div>
+
+    <div id="grupo-contenido" hidden>
+        <div class="cabecera-grupo">
+            <div class="grupo-cabecera">
+                <span class="grupo-avatar grupo-avatar-lg">👥</span>
+                <div>
+                    <h2 id="grupo-nombre"></h2>
+                    <div class="post-chips">
+                        <span class="chip" id="grupo-categoria"></span>
+                        <span class="chip" id="grupo-privacidad"></span>
+                        <span class="chip" id="grupo-miembros-chip"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grupo-acciones">
+                <a class="btn btn-primary btn-sm" id="grupo-publicar">+ Publicar aquí</a>
+                <button type="button" class="btn btn-sm" id="grupo-membresia"></button>
+            </div>
+        </div>
+
+        <div class="layout-social">
+            <section class="columna-principal">
+                <div class="titulo-seccion">
+                    <div>
+                        <h2>Publicaciones del grupo</h2>
+                        <p class="subtitulo" id="grupo-publicaciones-count"></p>
+                    </div>
+                </div>
+
+                <div class="empty-state" id="grupo-sin-publicaciones" hidden>
+                    <span class="icono">🗒️</span>
+                    <p>Este grupo todavía no tiene publicaciones.</p>
+                    <a class="btn btn-primary btn-sm" id="grupo-crear-primera">Crear la primera</a>
+                </div>
+
+                <div id="grupo-publicaciones"></div>
+            </section>
+
+            <aside class="sidebar">
+                <div class="panel-lateral">
+                    <h3>Acerca del grupo</h3>
+                    <p id="grupo-descripcion"></p>
+                    <div id="grupo-datos"></div>
+                </div>
+
+                <div class="panel-lateral" id="panel-reglas" hidden>
+                    <h3>Reglas del grupo</h3>
+                    <ul class="reglas" id="grupo-reglas"></ul>
+                </div>
+
+                <div class="panel-lateral">
+                    <h3>Miembros</h3>
+                    <div class="miembros-lista" id="grupo-miembros"></div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="/paginas/grupo/grupo.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<template id="tpl-comentario">
+    <div class="comentario">
+        <a class="avatar avatar-sm" data-campo="avatar"></a>
+        <div class="comentario-cuerpo">
+            <div class="comentario-cabecera">
+                <a data-campo="autor"></a>
+                <span data-campo="usuario"></span>
+                <span data-campo="tiempo"></span>
+            </div>
+            <p data-campo="contenido"></p>
+            <div class="reacciones-form reacciones-mini">
+                <button type="button" data-tipo="like" title="Me gusta" class="reaccion-btn">👍</button>
+                <button type="button" data-tipo="love" title="Me encanta" class="reaccion-btn">❤️</button>
+                <button type="button" data-tipo="util" title="Útil" class="reaccion-btn">💡</button>
+                <span class="contador-mini" data-campo="contador"></span>
+            </div>
+        </div>
+    </div>
+</template>

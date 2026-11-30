@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil — Gourmet Paradise</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/componentes.css">
+    <link rel="stylesheet" href="/paginas/perfil/perfil.css">
+</head>
+<body>
+<div class="contenedor">
+    <div id="nav"></div>
+
+    <div class="empty-state" id="perfil-error" hidden>
+        <span class="icono">👤</span>
+        <p>No encontramos este perfil.</p>
+        <a href="/comunidad" class="btn btn-primary btn-sm">Ir a la comunidad</a>
+    </div>
+
+    <div id="perfil-contenido" hidden>
+        <div class="perfil-cabecera">
+            <span class="avatar avatar-xl" id="perfil-avatar"></span>
+            <div class="perfil-info">
+                <h2 id="perfil-nombre"></h2>
+                <p class="texto-suave" id="perfil-usuario"></p>
+                <div class="post-chips" id="perfil-chips"></div>
+                <p class="perfil-bio" id="perfil-bio" hidden></p>
+            </div>
+            <div class="perfil-acciones" id="perfil-acciones" hidden></div>
+        </div>
+
+        <div class="stats-grid" id="perfil-stats"></div>
+
+        <div class="layout-social">
+            <section class="columna-principal">
+                <div class="titulo-seccion">
+                    <div>
+                        <h2>Publicaciones</h2>
+                        <p class="subtitulo" id="perfil-publicaciones-subtitulo"></p>
+                    </div>
+                </div>
+
+                <div class="empty-state" id="perfil-sin-publicaciones" hidden>
+                    <span class="icono">🗒️</span>
+                    <p id="perfil-sin-publicaciones-texto"></p>
+                    <a href="/publicacion/nueva" class="btn btn-primary btn-sm" id="perfil-crear">Crear publicación</a>
+                </div>
+
+                <div id="perfil-publicaciones"></div>
+            </section>
+
+            <aside class="sidebar">
+                <div class="panel-lateral" id="panel-pedidos" hidden>
+                    <h3>Últimos pedidos</h3>
+                    <ul class="lista-lateral" id="perfil-pedidos"></ul>
+                    <a href="/pedidos" class="enlace-accion">Ver todos mis pedidos →</a>
+                </div>
+
+                <div class="panel-lateral">
+                    <h3>Grupos</h3>
+                    <ul class="lista-lateral" id="perfil-grupos"></ul>
+                    <p class="texto-suave" id="perfil-sin-grupos" hidden>Sin grupos todavía.</p>
+                </div>
+
+                <div class="panel-lateral">
+                    <h3>Últimas reseñas</h3>
+                    <ul class="lista-lateral" id="perfil-resenas"></ul>
+                    <p class="texto-suave" id="perfil-sin-resenas" hidden>Sin reseñas todavía.</p>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="/paginas/perfil/perfil.js"></script>
+</body>
+</html>

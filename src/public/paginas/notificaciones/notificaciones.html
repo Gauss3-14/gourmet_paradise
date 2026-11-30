@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notificaciones — Gourmet Paradise</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/componentes.css">
+    <link rel="stylesheet" href="/paginas/notificaciones/notificaciones.css">
+</head>
+<body>
+<div class="contenedor">
+    <div id="nav"></div>
+
+    <div class="titulo-seccion">
+        <div>
+            <h2>Notificaciones</h2>
+            <p class="subtitulo" id="notif-resumen"></p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-leer-todas" hidden>
+            Marcar todas como leídas
+        </button>
+    </div>
+
+    <div class="tabs" id="tabs-notif"></div>
+
+    <div class="empty-state" id="notif-vacio" hidden>
+        <span class="icono">🔔</span>
+        <p id="notif-vacio-texto">Todavía no tienes notificaciones.</p>
+        <a href="/comunidad" class="btn btn-primary btn-sm">Ir a la comunidad</a>
+    </div>
+
+    <div id="notif-lista"></div>
+</div>
+
+<script type="module" src="/paginas/notificaciones/notificaciones.js"></script>
+</body>
+</html>

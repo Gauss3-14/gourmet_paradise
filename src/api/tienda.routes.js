@@ -11,6 +11,7 @@ const {
     getMisPedidos,
     getPedido
 } = require("../web/shopQueries.js");
+const { getProductos } = require("../web/queries.js");
 const {
     agregarItem,
     actualizarItem,
@@ -56,6 +57,14 @@ router.get("/catalogo", async (req, res, next) => {
 router.get("/categorias", async (req, res, next) => {
     try {
         return res.json({ categorias: await getCategorias() });
+    } catch (error) {
+        return next(error);
+    }
+});
+
+router.get("/productos", async (req, res, next) => {
+    try {
+        return res.json({ productos: await getProductos() });
     } catch (error) {
         return next(error);
     }

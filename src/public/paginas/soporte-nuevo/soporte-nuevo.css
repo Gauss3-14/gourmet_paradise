@@ -1,0 +1,8 @@
+/* Estilos propios del formulario de ticket.
+   Los formularios son compartidos y viven en /css/componentes.css
+   hasta la fase 6. */
+
+#alerta-pedido a {
+    margin-left: 4px;
+    font-weight: 600;
+}

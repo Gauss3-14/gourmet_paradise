@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publicación — Gourmet Paradise</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/componentes.css">
+    <link rel="stylesheet" href="/paginas/publicacion/publicacion.css">
+</head>
+<body>
+<div class="contenedor">
+    <div id="nav"></div>
+
+    <div class="subtitulo-acciones">
+        <a href="/comunidad" class="enlace-volver">← Volver a la comunidad</a>
+    </div>
+
+    <div class="empty-state" id="post-error" hidden>
+        <span class="icono">🗒️</span>
+        <p>No encontramos esta publicación.</p>
+        <a href="/comunidad" class="btn btn-primary btn-sm">Ir a la comunidad</a>
+    </div>
+
+    <div class="layout-social" id="post-contenido" hidden>
+        <section class="columna-principal">
+            <div id="post-card"></div>
+
+            <div class="panel-lateral resena-destacada" id="resena-destacada" hidden>
+                <h3>Detalle de la reseña</h3>
+                <div class="resena-cabecera">
+                    <span class="resena-producto" id="resena-producto"></span>
+                    <span class="estrellas" id="resena-estrellas"></span>
+                </div>
+                <p class="resena-texto" id="resena-texto"></p>
+                <div class="resena-pie" id="resena-pie"></div>
+            </div>
+
+            <section class="comentarios-seccion" id="comentarios">
+                <div class="titulo-seccion">
+                    <div>
+                        <h2>Comentarios</h2>
+                        <p class="subtitulo" id="comentarios-count"></p>
+                    </div>
+                </div>
+
+                <div class="empty-state" id="comentarios-vacio" hidden>
+                    <span class="icono">💬</span>
+                    <p>Sé el primero en comentar esta publicación.</p>
+                </div>
+
+                <div id="comentarios-lista"></div>
+
+                <form class="form-comentario" id="form-comentario">
+                    <div class="form-group">
+                        <label for="contenido">Escribe un comentario</label>
+                        <textarea id="contenido" name="contenido" class="form-control" rows="3"
+                                  maxlength="2000" placeholder="Comparte tu opinión..." required></textarea>
+                    </div>
+                    <div class="acciones-form">
+                        <button type="submit" class="btn btn-primary">Comentar</button>
+                    </div>
+                </form>
+            </section>
+        </section>
+
+        <aside class="sidebar">
+            <div class="panel-lateral mini-perfil">
+                <span class="avatar avatar-lg" id="autor-avatar"></span>
+                <h3 id="autor-nombre"></h3>
+                <p class="texto-suave" id="autor-usuario"></p>
+                <a class="btn btn-secondary btn-sm" id="autor-perfil">Ver perfil</a>
+            </div>
+
+            <div class="panel-lateral">
+                <h3>Resumen</h3>
+                <div id="post-resumen"></div>
+            </div>
+
+            <div class="panel-lateral" id="panel-producto" hidden>
+                <h3>Producto</h3>
+                <p><strong id="producto-nombre"></strong></p>
+                <p class="texto-suave" id="producto-calificacion" hidden></p>
+            </div>
+
+            <div class="panel-lateral" id="panel-grupo" hidden>
+                <h3>Grupo</h3>
+                <a class="enlace-accion" id="grupo-enlace">👥 Grupo →</a>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<script type="module" src="/paginas/publicacion/publicacion.js"></script>
+</body>
+</html>

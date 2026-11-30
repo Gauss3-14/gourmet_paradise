@@ -1,0 +1,18 @@
+/* Estilos propios del hilo de ticket.
+   Las burbujas y la cabecera son compartidas y viven en
+   /css/componentes.css hasta la fase 6. */
+
+.ticket-meta {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+
+#hilo:empty {
+    display: none;
+}
+
+.checkbox-linea {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}

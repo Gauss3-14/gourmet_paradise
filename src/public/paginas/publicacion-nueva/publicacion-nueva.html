@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear publicación — Gourmet Paradise</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/componentes.css">
+    <link rel="stylesheet" href="/paginas/publicacion-nueva/publicacion-nueva.css">
+</head>
+<body>
+<div class="contenedor">
+    <div id="nav"></div>
+
+    <div class="subtitulo-acciones">
+        <a href="/comunidad" class="enlace-volver">← Volver a la comunidad</a>
+    </div>
+
+    <div class="titulo-seccion">
+        <div>
+            <h2>Nueva publicación</h2>
+            <p class="subtitulo">Comparte una experiencia o publica una reseña de producto</p>
+        </div>
+    </div>
+
+    <form class="panel-lateral formulario-publicacion" id="form-publicacion">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="tipo">Tipo de contenido</label>
+                <select id="tipo" name="tipo" class="form-control">
+                    <option value="publicacion">Publicación</option>
+                    <option value="resena">Reseña de producto</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="grupo_id">Grupo (opcional)</label>
+                <select id="grupo_id" name="grupo_id" class="form-control">
+                    <option value="">Sin grupo</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="contenido">Contenido</label>
+            <textarea id="contenido" name="contenido" class="form-control" rows="6" maxlength="3000"
+                      placeholder="¿Qué quieres compartir con la comunidad?" required></textarea>
+            <p class="form-ayuda">Máximo 3000 caracteres. Para reseñas, este texto será el comentario de la reseña.</p>
+        </div>
+
+        <div id="campos-resena">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="producto_id">Producto</label>
+                    <select id="producto_id" name="producto_id" class="form-control">
+                        <option value="">Selecciona un producto</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="calificacion">Calificación</label>
+                    <select id="calificacion" name="calificacion" class="form-control">
+                        <option value="5">★★★★★ (5)</option>
+                        <option value="4">★★★★☆ (4)</option>
+                        <option value="3">★★★☆☆ (3)</option>
+                        <option value="2">★★☆☆☆ (2)</option>
+                        <option value="1">★☆☆☆☆ (1)</option>
+                    </select>
+                </div>
+            </div>
+            <p class="form-ayuda">
+                La compra verificada se calcula automáticamente con tus pedidos entregados.
+            </p>
+        </div>
+
+        <div class="form-group">
+            <label for="etiquetas">Etiquetas (opcional)</label>
+            <input type="text" id="etiquetas" name="etiquetas" class="form-control"
+                   placeholder="cafe-de-especialidad, maridaje, postventa">
+            <p class="form-ayuda">Separa las etiquetas con comas. Se guardan sin el símbolo #.</p>
+        </div>
+
+        <div class="acciones-form">
+            <a href="/comunidad" class="btn btn-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-primary" id="btn-publicar">Publicar</button>
+        </div>
+    </form>
+</div>
+
+<script type="module" src="/paginas/publicacion-nueva/publicacion-nueva.js"></script>
+</body>
+</html>

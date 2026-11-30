@@ -1,0 +1,7 @@
+/* Estilos propios de reseñas.
+   Las tarjetas y los filtros son compartidos y viven en
+   /css/componentes.css hasta la fase 6. */
+
+#resenas-lista:empty {
+    display: none;
+}

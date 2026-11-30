@@ -1,0 +1,7 @@
+/* Estilos propios de la bandeja de soporte.
+   La tabla y las pestañas son compartidas y viven en
+   /css/componentes.css hasta la fase 6. */
+
+#soporte-tabla:empty {
+    display: none;
+}

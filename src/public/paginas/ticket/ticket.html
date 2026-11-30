@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket — Gourmet Paradise</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/componentes.css">
+    <link rel="stylesheet" href="/paginas/ticket/ticket.css">
+</head>
+<body>
+<div class="contenedor">
+    <div id="nav"></div>
+
+    <div class="subtitulo-acciones">
+        <a href="/soporte" class="enlace-volver">← Volver a soporte</a>
+    </div>
+
+    <div class="empty-state" id="ticket-error" hidden>
+        <span class="icono">🎧</span>
+        <p>No encontramos este ticket o no tienes acceso.</p>
+        <a href="/soporte" class="btn btn-primary btn-sm">Ir a soporte</a>
+    </div>
+
+    <div id="ticket-contenido" hidden>
+        <div class="panel-lateral cabecera-ticket">
+            <div class="ticket-titulo">
+                <div>
+                    <span class="texto-suave" id="ticket-numero"></span>
+                    <h2 id="ticket-asunto"></h2>
+                </div>
+                <span id="ticket-estado"></span>
+            </div>
+
+            <div class="ticket-meta" id="ticket-meta"></div>
+
+            <div class="ticket-pedido" id="ticket-pedido" hidden>
+                <span class="chip chip-post">📦 Pedido asociado</span>
+                <a id="ticket-pedido-enlace"><strong id="ticket-pedido-numero"></strong></a>
+            </div>
+        </div>
+
+        <div class="layout-social">
+            <section class="columna-principal">
+                <div class="ticket-hilo" id="hilo"></div>
+
+                <div class="empty-state" id="hilo-vacio" hidden>
+                    <span class="icono">💬</span>
+                    <p>Este ticket todavía no tiene mensajes.</p>
+                </div>
+
+                <div class="respuesta-caja">
+                    <h3>Responder</h3>
+                    <form id="form-respuesta">
+                        <div class="form-group">
+                            <textarea name="mensaje" class="form-control" rows="4" maxlength="3000"
+                                      placeholder="Escribe tu respuesta..." required></textarea>
+                        </div>
+                        <label class="checkbox-linea" id="linea-interna" hidden>
+                            <input type="checkbox" name="es_interno" id="es_interno">
+                            Nota interna (solo visible para el equipo de soporte)
+                        </label>
+                        <div class="acciones-form">
+                            <button type="submit" class="btn btn-primary" id="btn-responder">
+                                Enviar respuesta
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <aside class="sidebar">
+                <div class="panel-lateral">
+                    <h3>Información del ticket</h3>
+                    <div id="ticket-info"></div>
+                </div>
+
+                <div class="panel-lateral" id="panel-gestion" hidden>
+                    <h3>Gestión del ticket</h3>
+                    <form class="form-estado" id="form-estado">
+                        <div class="form-group">
+                            <label for="estado">Cambiar estado</label>
+                            <select id="estado" name="estado" class="form-control">
+                                <option value="abierto">Abierto</option>
+                                <option value="en_proceso">En proceso</option>
+                                <option value="resuelto">Resuelto</option>
+                                <option value="cerrado">Cerrado</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block btn-sm" id="btn-estado">
+                            Actualizar estado
+                        </button>
+                    </form>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="/paginas/ticket/ticket.js"></script>
+</body>
+</html>

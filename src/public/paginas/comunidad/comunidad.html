@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comunidad — Gourmet Paradise</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/componentes.css">
+    <link rel="stylesheet" href="/paginas/comunidad/comunidad.css">
+</head>
+<body>
+<div class="contenedor">
+    <div id="nav"></div>
+
+    <div class="titulo-seccion">
+        <div>
+            <h2>Comunidad Gourmet</h2>
+            <p class="subtitulo">Reseñas, consejos y conversaciones de la comunidad</p>
+        </div>
+        <a href="/publicacion/nueva" class="btn btn-primary">+ Crear publicación</a>
+    </div>
+
+    <div class="layout-social">
+        <section class="columna-principal">
+            <div class="tabs" id="tabs-feed"></div>
+
+            <div class="empty-state" id="feed-vacio" hidden>
+                <span class="icono">🗒️</span>
+                <p>Todavía no hay publicaciones en esta sección.</p>
+                <a href="/publicacion/nueva" class="btn btn-primary btn-sm">Crear la primera</a>
+            </div>
+
+            <div id="feed"></div>
+            <div id="paginacion"></div>
+        </section>
+
+        <aside class="sidebar">
+            <div class="panel-lateral mini-perfil">
+                <span class="avatar avatar-lg" id="mini-avatar"></span>
+                <h3 id="mini-nombre"></h3>
+                <p class="texto-suave" id="mini-usuario"></p>
+                <span class="chip" id="mini-rol"></span>
+                <div class="mini-perfil-acciones">
+                    <a href="/perfil" class="btn btn-secondary btn-sm">Mi perfil</a>
+                    <a href="/publicacion/nueva" class="btn btn-primary btn-sm">Publicar</a>
+                </div>
+            </div>
+
+            <div class="panel-lateral">
+                <h3>Mis grupos</h3>
+                <ul class="lista-lateral" id="sidebar-grupos"></ul>
+                <p class="texto-suave" id="sidebar-sin-grupos" hidden>Aún no perteneces a ningún grupo.</p>
+                <a href="/grupos" class="enlace-accion">Ver todos los grupos →</a>
+            </div>
+
+            <div class="panel-lateral">
+                <h3>Postventa</h3>
+                <div class="stat-mini"><span>Notificaciones sin leer</span><strong id="stat-no-leidas">0</strong></div>
+                <div class="stat-mini"><span>Tickets activos</span><strong id="stat-tickets">0</strong></div>
+                <div class="stat-mini"><span>Pedidos en curso</span><strong id="stat-pedidos">0</strong></div>
+                <div class="mini-perfil-acciones">
+                    <a href="/notificaciones" class="btn btn-secondary btn-sm">Notificaciones</a>
+                    <a href="/soporte" class="btn btn-secondary btn-sm">Soporte</a>
+                    <a href="/catalogo" class="btn btn-primary btn-sm">Tienda</a>
+                </div>
+            </div>
+
+            <div class="panel-lateral" id="panel-etiquetas" hidden>
+                <h3>Temas frecuentes</h3>
+                <div class="post-etiquetas" id="sidebar-etiquetas"></div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<script type="module" src="/paginas/comunidad/comunidad.js"></script>
+</body>
+</html>

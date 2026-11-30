@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuevo ticket — Gourmet Paradise</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/componentes.css">
+    <link rel="stylesheet" href="/paginas/soporte-nuevo/soporte-nuevo.css">
+</head>
+<body>
+<div class="contenedor">
+    <div id="nav"></div>
+
+    <div class="subtitulo-acciones">
+        <a href="/soporte" class="enlace-volver">← Volver a soporte</a>
+    </div>
+
+    <div class="titulo-seccion">
+        <div>
+            <h2>Nuevo ticket de soporte</h2>
+            <p class="subtitulo">Cuéntanos qué necesitas y el equipo de postventa te responderá</p>
+        </div>
+    </div>
+
+    <div class="alerta alerta-exito" id="alerta-pedido" hidden></div>
+
+    <form class="panel-lateral formulario-publicacion" id="form-ticket">
+        <input type="hidden" name="pedido_id" id="pedido_id" value="">
+
+        <div class="form-group">
+            <label for="asunto">Asunto</label>
+            <input type="text" id="asunto" name="asunto" class="form-control" maxlength="120"
+                   minlength="5" placeholder="Ej. Pedido entregado incompleto" required>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="categoria">Categoría</label>
+                <select id="categoria" name="categoria" class="form-control">
+                    <option value="pedido">Pedido</option>
+                    <option value="producto">Producto</option>
+                    <option value="pago">Pago</option>
+                    <option value="cuenta">Cuenta</option>
+                    <option value="otro">Otro</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="prioridad">Prioridad</label>
+                <select id="prioridad" name="prioridad" class="form-control">
+                    <option value="media">Media</option>
+                    <option value="baja">Baja</option>
+                    <option value="alta">Alta</option>
+                    <option value="urgente">Urgente</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="mensaje">Mensaje inicial</label>
+            <textarea id="mensaje" name="mensaje" class="form-control" rows="6" maxlength="3000"
+                      placeholder="Describe tu caso con el mayor detalle posible..." required></textarea>
+        </div>
+
+        <div class="alerta alerta-exito">
+            Tu ticket se creará con estado <strong>Abierto</strong> y podrás seguir la conversación
+            desde esta misma sección.
+        </div>
+
+        <div class="acciones-form">
+            <a href="/soporte" class="btn btn-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-primary" id="btn-crear">Crear ticket</button>
+        </div>
+    </form>
+</div>
+
+<script type="module" src="/paginas/soporte-nuevo/soporte-nuevo.js"></script>
+</body>
+</html>

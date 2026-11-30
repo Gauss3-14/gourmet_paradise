@@ -1,0 +1,23 @@
+<template id="tpl-grupo-card">
+    <article class="grupo-card">
+        <div class="grupo-cabecera">
+            <span class="grupo-avatar">👥</span>
+            <div>
+                <h3 data-campo="nombre"></h3>
+                <span class="texto-suave" data-campo="categoria"></span>
+            </div>
+        </div>
+
+        <p data-campo="descripcion"></p>
+
+        <div class="grupo-meta">
+            <span data-campo="miembros"></span>
+            <span data-campo="privacidad"></span>
+        </div>
+
+        <div class="grupo-acciones">
+            <a class="btn btn-secondary btn-sm" data-campo="ver">Ver grupo</a>
+            <button type="button" class="btn btn-sm" data-campo="membresia"></button>
+        </div>
+    </article>
+</template>

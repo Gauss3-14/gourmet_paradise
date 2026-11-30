@@ -1,0 +1,8 @@
+/* Estilos propios de la publicación.
+   Tarjetas, comentarios y layout son compartidos y viven en
+   /css/componentes.css hasta la fase 6. */
+
+#post-card:empty,
+#comentarios-lista:empty {
+    display: none;
+}

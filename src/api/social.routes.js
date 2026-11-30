@@ -13,8 +13,10 @@ const {
     getTickets,
     getTicket,
     getResenas,
-    getPerfil
+    getPerfil,
+    getSidebar
 } = require("../web/queries.js");
+const NotificacionesModel = require("../models/notificacionesModel.js");
 const social = require("../web/socialService.js");
 const { paginaActual } = require("../web/helpers.js");
 const { requiereSesion, requiereStaff, manejadorErrores } = require("./middlewares.js");
@@ -34,6 +36,23 @@ comunidad.get("/feed", async (req, res, next) => {
             pagina: paginaActual(req)
         });
         return res.json(datos);
+    } catch (error) {
+        return next(error);
+    }
+});
+
+// Datos de la barra lateral de la comunidad.
+comunidad.get("/resumen", async (req, res, next) => {
+    try {
+        const usuarioId = req.session.user._id;
+        const [sidebar, noLeidas] = await Promise.all([
+            getSidebar(usuarioId),
+            NotificacionesModel.countDocuments({
+                usuario_id: Number(usuarioId),
+                leida: false
+            })
+        ]);
+        return res.json({ sidebar, noLeidas });
     } catch (error) {
         return next(error);
     }

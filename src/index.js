@@ -109,6 +109,19 @@ app.get("/pedido/:id", (req, res) => enviarPagina(res, "pedido"));
 app.get("/admin", (req, res) => enviarPagina(res, "admin"));
 app.get("/admin/pedidos", (req, res) => enviarPagina(res, "admin-pedidos"));
 
+app.get("/comunidad", (req, res) => enviarPagina(res, "comunidad"));
+app.get("/publicacion/nueva", (req, res) => enviarPagina(res, "publicacion-nueva"));
+app.get("/publicacion/:id", (req, res) => enviarPagina(res, "publicacion"));
+app.get("/grupos", (req, res) => enviarPagina(res, "grupos"));
+app.get("/grupo/:slug", (req, res) => enviarPagina(res, "grupo"));
+app.get("/notificaciones", (req, res) => enviarPagina(res, "notificaciones"));
+app.get("/soporte/nuevo", (req, res) => enviarPagina(res, "soporte-nuevo"));
+app.get("/soporte/:id", (req, res) => enviarPagina(res, "ticket"));
+app.get("/soporte", (req, res) => enviarPagina(res, "soporte"));
+app.get("/resenas", (req, res) => enviarPagina(res, "resenas"));
+app.get("/perfil/:id", (req, res) => enviarPagina(res, "perfil"));
+app.get("/perfil", (req, res) => enviarPagina(res, "perfil"));
+
 // API JSON del nuevo frontend. Va antes del CRUD genérico para no chocar con el 404 de /api.
 app.use("/api/auth", authApiRoutes);
 app.use("/api/tienda", tiendaApiRoutes);

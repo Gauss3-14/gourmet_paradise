@@ -1,0 +1,11 @@
+/* Estilos propios del formulario de publicación.
+   Los formularios y el layout son compartidos y viven en
+   /css/componentes.css hasta la fase 6. */
+
+.formulario-publicacion {
+    max-width: 780px;
+}
+
+#campos-resena[style*="display: none"] + .form-group {
+    margin-top: 0;
+}

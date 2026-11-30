@@ -1,0 +1,7 @@
+/* Estilos propios del listado de grupos.
+   Las tarjetas y la grilla son compartidas y viven en
+   /css/componentes.css hasta la fase 6. */
+
+#lista-grupos:empty {
+    display: none;
+}

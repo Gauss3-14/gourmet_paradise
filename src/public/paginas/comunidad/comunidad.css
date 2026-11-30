@@ -1,0 +1,11 @@
+/* Estilos propios de la comunidad.
+   Feed, tarjetas y barra lateral son compartidos y viven en
+   /css/componentes.css hasta la fase 6. */
+
+#feed:empty {
+    display: none;
+}
+
+.lista-lateral:empty {
+    display: none;
+}

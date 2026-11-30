@@ -116,7 +116,7 @@ El frontend EJS anterior sigue disponible y **comparte la misma sesión**, así 
 | 2 | API JSON de la tienda y la comunidad | ✅ |
 | 3 | Catálogo, producto, carrito y checkout | ✅ |
 | 4 | Pedidos y panel administrativo | ✅ |
-| 5 | Comunidad, soporte, reseñas y perfil | ⏳ |
+| 5 | Comunidad, soporte, reseñas y perfil | ✅ |
 | 6 | Retirar EJS y `web.routes.js` | ⏳ |
 
 ## Flujo completo: venta + postventa

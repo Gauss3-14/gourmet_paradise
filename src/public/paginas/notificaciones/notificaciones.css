@@ -1,0 +1,7 @@
+/* Estilos propios de notificaciones.
+   Los elementos de la bandeja son compartidos y viven en
+   /css/componentes.css hasta la fase 6. */
+
+#notif-lista:empty {
+    display: none;
+}

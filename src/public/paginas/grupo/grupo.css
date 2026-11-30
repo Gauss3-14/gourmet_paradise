@@ -1,0 +1,11 @@
+/* Estilos propios del detalle de grupo.
+   Cabecera, tarjetas y miembros son compartidos y viven en
+   /css/componentes.css hasta la fase 6. */
+
+#grupo-publicaciones:empty {
+    display: none;
+}
+
+.miembros-lista .chip {
+    margin-left: 6px;
+}
