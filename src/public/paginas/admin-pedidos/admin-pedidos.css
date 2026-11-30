@@ -1,6 +1,5 @@
-/* Estilos propios de la bandeja de pedidos.
-   La tabla administrativa y las tarjetas de métricas son compartidas y viven
-   en /css/componentes.css hasta la fase 6. */
+/* Estilos propios de esta página. Las reglas compartidas viven en
+   /css/base.css y /css/componentes.css. */
 
 .filtros-fila {
     flex-wrap: wrap;
@@ -8,4 +7,50 @@
 
 #pedidos-tabla:empty {
     display: none;
+}
+
+/* Reglas propias de la página (antes en componentes.css) */
+
+@media (max-width: 600px) {
+.tabla-admin-pedidos {
+        border: 0;
+    }
+.tabla-admin-pedidos thead {
+        display: none;
+    }
+.tabla-admin-pedidos tbody {
+        display: block;
+    }
+.tabla-admin-pedidos tr {
+        display: block;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 12px;
+    }
+.tabla-admin-pedidos td {
+        display: block;
+        width: 100%;
+        border: none;
+        padding: 4px 0;
+    }
+.tabla-admin-pedidos td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 10px;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-weight: 700;
+        margin-bottom: 1px;
+    }
+.tabla-admin-pedidos td:first-child {
+        border-bottom: 1px solid #f1f5f9;
+        padding-bottom: 8px;
+        margin-bottom: 4px;
+    }
+.tabla-admin-pedidos td:last-child {
+        padding-top: 8px;
+    }
 }

@@ -1,6 +1,5 @@
-/* Estilos propios del detalle de pedido.
-   La tabla, el historial y el layout son compartidos y viven en
-   /css/componentes.css hasta la fase 6. */
+/* Estilos propios de esta página. Las reglas compartidas viven en
+   /css/base.css y /css/componentes.css. */
 
 .pedido-meta {
     flex-wrap: wrap;
@@ -10,4 +9,115 @@
 #acciones .btn + .btn,
 #acciones .btn + .form-ayuda {
     margin-top: 8px;
+}
+
+/* Reglas propias de la página (antes en componentes.css) */
+
+.pedido-cabecera {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.pedido-cabecera h2 {
+    font-size: 24px;
+    margin: 2px 0;
+}
+
+.pedido-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: #475569;
+    margin-top: 8px;
+}
+
+.pedido-cabecera-estado {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+}
+
+.pedido-total {
+    font-size: 24px;
+    color: #0f172a;
+}
+
+.timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 12px;
+}
+
+.timeline-item {
+    display: flex;
+    gap: 11px;
+    position: relative;
+    padding: 0 0 18px 0;
+}
+
+.timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 12px;
+    bottom: 0;
+    width: 1px;
+    background: #e2e8f0;
+}
+
+.timeline-item:last-child::before {
+    display: none;
+}
+
+.timeline-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #0284c7;
+    border: 2px solid #e0f2fe;
+    flex-shrink: 0;
+    margin-top: 4px;
+    position: relative;
+    z-index: 1;
+}
+
+.timeline-item strong {
+    font-size: 13px;
+    color: #0f172a;
+}
+
+.timeline-item p {
+    font-size: 12px;
+    color: #475569;
+    margin-top: 3px;
+}
+
+.accion-pedido {
+    margin-bottom: 8px;
+}
+
+.accion-pedido:last-child {
+    margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+.pedido-cabecera {
+        flex-direction: column;
+    }
+.pedido-total {
+        font-size: 21px;
+    }
 }

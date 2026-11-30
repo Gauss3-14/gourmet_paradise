@@ -1,6 +1,5 @@
-/* Estilos propios del panel administrativo.
-   .stats-grid, .stat-card, .admin-grid y .lista-admin son compartidos y viven
-   en /css/componentes.css hasta la fase 6. */
+/* Estilos propios de esta página. Las reglas compartidas viven en
+   /css/base.css y /css/componentes.css. */
 
 .admin-grid > .panel-lateral {
     min-width: 0;
@@ -10,4 +9,47 @@
 #ultimos-tickets .tabla-contenedor,
 #stock-bajo .tabla-contenedor {
     margin-top: 4px;
+}
+
+/* Reglas propias de la página (antes en componentes.css) */
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+}
+
+.lista-admin {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+}
+
+.lista-admin li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.lista-admin li:last-child {
+    border-bottom: none;
+}
+
+.lista-admin a {
+    text-decoration: none;
+    color: #0f172a;
+}
+
+.lista-admin a:hover {
+    color: #0284c7;
+}
+
+.lista-admin-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
 }

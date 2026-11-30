@@ -1,6 +1,5 @@
-/* Estilos propios del formulario de publicación.
-   Los formularios y el layout son compartidos y viven en
-   /css/componentes.css hasta la fase 6. */
+/* Estilos propios de esta página. Las reglas compartidas viven en
+   /css/base.css y /css/componentes.css. */
 
 .formulario-publicacion {
     max-width: 780px;

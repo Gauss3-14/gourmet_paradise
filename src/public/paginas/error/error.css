@@ -1,0 +1,26 @@
+
+
+/* Reglas propias de la página (antes en componentes.css) */
+
+.error-pagina {
+    text-align: center;
+    padding: 50px 20px;
+}
+
+.error-pagina h2 {
+    margin-bottom: 10px;
+}
+
+.error-pagina .nav-links {
+    justify-content: center;
+    margin-top: 18px;
+}
+
+.error-codigo {
+    display: block;
+    font-size: 74px;
+    font-weight: 800;
+    line-height: 1;
+    color: #cbd5e1;
+    margin-bottom: 12px;
+}

@@ -1,6 +1,5 @@
-/* Estilos propios del carrito.
-   La tabla, las líneas de totales y el layout son compartidos y viven en
-   /css/componentes.css hasta la fase 6. */
+/* Estilos propios de esta página. Las reglas compartidas viven en
+   /css/base.css y /css/componentes.css. */
 
 #carrito-contenido:empty {
     display: none;
@@ -13,4 +12,61 @@
 
 #cupon-mensaje:empty {
     display: none;
+}
+
+/* Reglas propias de la página (antes en componentes.css) */
+
+.carrito-acciones {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 12px 0 18px;
+}
+
+.layout-carrito {
+    display: grid;
+    grid-template-columns: 330px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.cupon-form,
+.cantidad-form {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.cantidad-form {
+    flex-wrap: wrap;
+}
+
+.cupon-aplicado {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.fila-error {
+    background: #fef2f2;
+}
+
+.resumen-lineas {
+    border-top: 1px solid #cbd5e1;
+    margin: 12px 0;
+    padding-top: 10px;
+}
+
+@media (max-width: 600px) {
+.cupon-form .form-control,
+    .cupon-form .btn {
+        width: 100%;
+    }
+.tabla-carrito .cantidad-form {
+        align-items: center;
+    }
 }

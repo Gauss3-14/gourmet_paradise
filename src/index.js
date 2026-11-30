@@ -1,4 +1,5 @@
-// Importamos Librerias
+// Servidor Express: API JSON + frontend estático (HTML, CSS y JS por componente).
+
 const fs = require("fs");
 const path = require("path");
 const express = require("express");
@@ -11,27 +12,34 @@ const apiRoutes = require("./routes/index.routes.js");
 const authApiRoutes = require("./api/auth.routes.js");
 const tiendaApiRoutes = require("./api/tienda.routes.js");
 const adminApiRoutes = require("./api/admin.routes.js");
-const { comunidad: comunidadApiRoutes, soporte: soporteApiRoutes, perfil: perfilApiRoutes } = require("./api/social.routes.js");
-const webRoutes = require("./routes/web.routes.js");
-const helpers = require("./web/helpers.js");
-const { esAdmin, esStaff } = require("./web/auth.js");
+const {
+    comunidad: comunidadApiRoutes,
+    soporte: soporteApiRoutes,
+    perfil: perfilApiRoutes
+} = require("./api/social.routes.js");
+const {
+    esAdmin,
+    autenticar,
+    guardarSesion,
+    destruirSesion
+} = require("./web/auth.js");
 
 const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27019/gourmet_paradise_db";
 const PORT = process.env.PORT || 3000;
 
-// Generamos la app web
 const app = express();
 
-// Configuración de vistas y archivos estáticos
-app.set("view engine", "ejs");
-app.set("views", path.join(__dirname, "views"));
-app.use(express.static(path.join(__dirname, "public")));
+const PUBLIC_DIR = path.join(__dirname, "public");
+const PAGINA_ERROR = path.join(PUBLIC_DIR, "paginas", "error", "error.html");
 
-// Middlewares para leer JSON y formularios
+// Archivos estáticos: CSS, JS, componentes y páginas HTML.
+app.use(express.static(PUBLIC_DIR));
+
+// Middlewares para leer JSON y formularios.
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Sesiones persistidas en MongoDB (colección "sesiones")
+// Sesiones persistidas en MongoDB (colección "sesiones").
 app.use(
     session({
         secret: process.env.SESSION_SECRET || "gourmet-paradise-demo-secret",
@@ -51,23 +59,6 @@ app.use(
     })
 );
 
-// Helpers disponibles en todas las plantillas EJS
-app.locals.numero = helpers.numero;
-app.locals.fmtFecha = helpers.fmtFecha;
-app.locals.fmtFechaCorta = helpers.fmtFechaCorta;
-app.locals.tiempo = helpers.tiempo;
-app.locals.iniciales = helpers.iniciales;
-app.locals.estrellas = helpers.estrellas;
-app.locals.claseEstado = helpers.claseEstado;
-app.locals.clasePrioridad = helpers.clasePrioridad;
-app.locals.iconoNotificacion = helpers.iconoNotificacion;
-app.locals.etiquetaEstado = helpers.etiquetaEstado;
-app.locals.etiquetaCategoria = helpers.etiquetaCategoria;
-app.locals.etiquetaEstadoPedido = helpers.etiquetaEstadoPedido;
-app.locals.claseEstadoPedido = helpers.claseEstadoPedido;
-app.locals.esAdmin = esAdmin;
-app.locals.esStaff = esStaff;
-
 app.get("/health", (req, res) => {
     res.json({
         status: "ok",
@@ -76,14 +67,13 @@ app.get("/health", (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
-// Frontend estático: HTML + CSS + JS por componente (sin plantillas)
+// Páginas HTML estáticas
 // ---------------------------------------------------------------------------
-const PUBLIC_DIR = path.join(__dirname, "public");
 
 function enviarPagina(res, carpeta, archivo = carpeta) {
     const ruta = path.join(PUBLIC_DIR, "paginas", carpeta, `${archivo}.html`);
     if (!fs.existsSync(ruta)) {
-        return res.status(404).sendFile(path.join(PUBLIC_DIR, "paginas", "error", "error.html"));
+        return res.status(404).sendFile(PAGINA_ERROR);
     }
     return res.sendFile(ruta);
 }
@@ -92,15 +82,39 @@ app.get("/login", (req, res) => {
     if (req.session.user) {
         return res.redirect(esAdmin(req.session.user) ? "/admin" : "/catalogo");
     }
-    // El frontend EJS usaba flash; aquí se convierte en query para el toast.
-    const flash = helpers.tomarFlash(req);
-    if (flash) {
-        return res.redirect(`/login?error=${encodeURIComponent(flash.mensaje)}`);
-    }
     return enviarPagina(res, "login");
 });
 
-// Páginas migradas a HTML + JS estático.
+// Respaldo sin JavaScript para el formulario de acceso.
+app.post("/login", async (req, res) => {
+    if (req.session.user) {
+        return res.redirect(esAdmin(req.session.user) ? "/admin" : "/catalogo");
+    }
+
+    try {
+        const usuario = await autenticar({
+            email: req.body && req.body.email,
+            clave: req.body && req.body.clave,
+            tipo: req.body && req.body.tipo
+        });
+
+        req.session.user = usuario;
+        await guardarSesion(req);
+        return res.redirect(esAdmin(usuario) ? "/admin" : "/catalogo");
+    } catch (error) {
+        const mensaje = (error && error.message) || "No se pudo iniciar sesión.";
+        return res.redirect(`/login?error=${encodeURIComponent(mensaje)}`);
+    }
+});
+
+app.post("/logout", async (req, res) => {
+    await destruirSesion(req);
+    res.clearCookie("connect.sid");
+    return res.redirect("/login");
+});
+
+app.get("/", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "index.html")));
+
 app.get("/catalogo", (req, res) => enviarPagina(res, "catalogo"));
 app.get("/producto/:slug", (req, res) => enviarPagina(res, "producto"));
 app.get("/carrito", (req, res) => enviarPagina(res, "carrito"));
@@ -122,7 +136,10 @@ app.get("/resenas", (req, res) => enviarPagina(res, "resenas"));
 app.get("/perfil/:id", (req, res) => enviarPagina(res, "perfil"));
 app.get("/perfil", (req, res) => enviarPagina(res, "perfil"));
 
-// API JSON del nuevo frontend. Va antes del CRUD genérico para no chocar con el 404 de /api.
+// ---------------------------------------------------------------------------
+// API JSON
+// ---------------------------------------------------------------------------
+
 app.use("/api/auth", authApiRoutes);
 app.use("/api/tienda", tiendaApiRoutes);
 app.use("/api/admin", adminApiRoutes);
@@ -130,33 +147,19 @@ app.use("/api/comunidad", comunidadApiRoutes);
 app.use("/api/soporte", soporteApiRoutes);
 app.use("/api/perfil", perfilApiRoutes);
 
-// Rutas de la API REST
+// CRUD genérico de colecciones.
 app.use("/api", apiRoutes);
 
-// Cualquier ruta /api no encontrada responde en JSON
 app.use("/api", (req, res) => {
     res.status(404).json({ error: "Ruta no encontrada" });
 });
 
-// Rutas del frontend server-side
-app.use(webRoutes);
-
-// Página no encontrada
+// Página no encontrada.
 app.use((req, res) => {
-    res.status(404).render("error", {
-        title: "Página no encontrada",
-        activo: "",
-        codigo: 404,
-        mensaje: "La página que buscas no existe.",
-        detalle: req.originalUrl,
-        user: res.locals.user || null,
-        flash: res.locals.flash || null,
-        noLeidas: res.locals.noLeidas || 0,
-        currentUrl: req.originalUrl
-    });
+    res.status(404).sendFile(PAGINA_ERROR);
 });
 
-// Manejo de errores
+// Manejo de errores.
 app.use((err, req, res, next) => {
     if (res.headersSent) return next(err);
 
@@ -176,20 +179,7 @@ app.use((err, req, res, next) => {
 
     console.error(err);
     const estado = err.name === "CastError" ? 400 : 500;
-    return res.status(estado).render("error", {
-        title: "Error del servidor",
-        activo: "",
-        codigo: estado,
-        mensaje:
-            estado === 400
-                ? "La dirección solicitada no es válida."
-                : "Ocurrió un error inesperado. Intenta nuevamente.",
-        detalle: "",
-        user: res.locals.user || null,
-        flash: res.locals.flash || null,
-        noLeidas: res.locals.noLeidas || 0,
-        currentUrl: req.originalUrl
-    });
+    return res.status(estado).sendFile(PAGINA_ERROR);
 });
 
 connectDB()

@@ -1,6 +1,5 @@
-/* Estilos propios del detalle de producto.
-   Los estilos de variantes, reseñas y tarjetas son compartidos y viven en
-   /css/componentes.css hasta la fase 6. */
+/* Estilos propios de esta página. Las reglas compartidas viven en
+   /css/base.css y /css/componentes.css. */
 
 .producto-detalle {
     align-items: start;
@@ -12,4 +11,134 @@
 
 #producto-datos:empty {
     display: none;
+}
+
+/* Reglas propias de la página (antes en componentes.css) */
+
+.producto-detalle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 18px;
+    align-items: start;
+    margin-bottom: 18px;
+}
+
+.producto-cabecera {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.producto-cabecera h2 {
+    font-size: 24px;
+    margin: 4px 0;
+}
+
+.producto-descripcion {
+    font-size: 14px;
+    color: #334155;
+    line-height: 1.7;
+    margin: 14px 0;
+    white-space: pre-wrap;
+}
+
+.producto-datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+}
+
+.producto-dato {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 13px;
+}
+
+.producto-dato strong {
+    color: #0f172a;
+    font-size: 12px;
+}
+
+.variantes-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.variante-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.variante-agotada {
+    background: #f8fafc;
+    opacity: 0.85;
+}
+
+.variante-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 13px;
+}
+
+.variante-precio {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 2px 0;
+}
+
+.precio-actual {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.precio-tachado {
+    font-size: 12px;
+    color: #94a3b8;
+    text-decoration: line-through;
+}
+
+.variante-form {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.resenas-producto {
+    margin-bottom: 18px;
+}
+
+.producto-publicacion {
+    border-bottom: 1px solid #f1f5f9;
+    padding: 10px 0;
+    font-size: 13px;
+}
+
+.producto-publicacion:last-child {
+    border-bottom: none;
+}
+
+.producto-publicacion p {
+    margin-top: 4px;
+    color: #475569;
+}
+
+.relacionados {
+    margin-top: 20px;
 }

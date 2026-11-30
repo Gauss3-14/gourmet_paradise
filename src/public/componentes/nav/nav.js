@@ -1,4 +1,4 @@
-// Barra superior compartida. Sustituye a views/partials/nav.ejs.
+// Barra superior compartida por todas las páginas.
 // Los enlaces cambian según el rol que devuelve /api/auth/session.
 
 import { hidratar } from "../../core/plantilla.js";

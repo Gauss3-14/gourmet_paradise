@@ -3,7 +3,7 @@
 Aplicación web del proyecto Gourmet Paradise:
 
 - **Backend REST:** Node.js + Express + Mongoose + MongoDB.
-- **Frontend server-side:** Express + EJS, con el diseño visual heredado del proyecto PHP original.
+- **Frontend estático:** HTML, CSS y JS por componente, servido por Express. Los datos viajan siempre como JSON.
 - **Módulo postventa tipo red social:** feed, publicaciones, reseñas, comentarios, reacciones, grupos, notificaciones y tickets de soporte.
 - **Sesiones persistidas en MongoDB** (colección `sesiones`).
 
@@ -107,7 +107,7 @@ Los componentes reutilizables (`nav`, `toast`) son carpetas con un `<template>` 
 
 ### Estado de la migración
 
-El frontend EJS anterior sigue disponible y **comparte la misma sesión**, así que la migración avanza página por página sin romper el flujo.
+El frontend estático está completo: no quedan plantillas ni rutas server-side. La tabla resume el recorrido.
 
 | Fase | Contenido | Estado |
 | --- | --- | --- |
@@ -117,7 +117,7 @@ El frontend EJS anterior sigue disponible y **comparte la misma sesión**, así 
 | 3 | Catálogo, producto, carrito y checkout | ✅ |
 | 4 | Pedidos y panel administrativo | ✅ |
 | 5 | Comunidad, soporte, reseñas y perfil | ✅ |
-| 6 | Retirar EJS y `web.routes.js` | ⏳ |
+| 6 | Retirar EJS, `web.routes.js` y repartir el CSS | ✅ |
 
 ## Flujo completo: venta + postventa
 
@@ -190,28 +190,30 @@ El pago es **simulado**: no se conecta a una pasarela real.
 
 ```
 src/
-├── index.js                 # Express, sesiones, rutas de páginas y montaje
+├── index.js                 # Express, sesiones, páginas estáticas y montaje de la API
 ├── api/
-│   └── auth.routes.js       # /api/auth (login, logout, session)
+│   ├── auth.routes.js       # /api/auth (login, logout, session)
+│   ├── tienda.routes.js     # /api/tienda (catálogo, carrito, checkout, pedidos)
+│   ├── admin.routes.js      # /api/admin (métricas y gestión de pedidos)
+│   ├── social.routes.js     # /api/comunidad, /api/soporte y /api/perfil
+│   └── middlewares.js       # Guardas JSON y manejo de ErrorNegocio
 ├── routes/
-│   ├── index.routes.js      # API REST /api (CRUD de colecciones)
-│   └── web.routes.js        # Rutas EJS heredadas (en migración)
+│   └── index.routes.js      # CRUD genérico /api/<coleccion>
 ├── web/
 │   ├── auth.js              # Autenticación, sesión y permisos
 │   ├── passwords.js         # bcrypt + contraseña demo
 │   ├── errores.js           # ErrorNegocio (mensaje + status)
 │   ├── queries.js           # Consultas de comunidad y postventa
-│   ├── actions.js           # Mutaciones sociales y tickets
+│   ├── socialService.js     # Reacciones, comentarios, grupos, tickets
 │   ├── shopQueries.js       # Catálogo, carrito, cupones y pedidos
-│   ├── shopActions.js       # Carrito, checkout, entrega y estados
-│   └── helpers.js           # Fechas, decimales, badges, flash
-├── views/                   # Plantillas EJS heredadas (se retiran en la fase 6)
+│   ├── shopService.js       # Carrito, checkout, entrega y estados
+│   └── helpers.js           # Decimales y paginación
 └── public/
     ├── index.html           # redirige según la sesión
-    ├── core/                # api.js, auth.js, plantilla.js, formato.js, arranque.js
-    ├── componentes/         # nav y toast (html + js)
+    ├── core/                # api.js, auth.js, plantilla.js, formato.js, arranque.js, dom.js
+    ├── componentes/         # nav, toast, tarjetas, filas y burbujas (html + js)
     ├── paginas/             # una carpeta por página (html + js + css)
-    └── css/                 # base.css y componentes.css
+    └── css/                 # base.css y componentes.css (estilos compartidos)
 ```
 
 ---

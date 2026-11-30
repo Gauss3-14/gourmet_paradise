@@ -1,5 +1,4 @@
-// Formato de datos. Espejo de src/web/helpers.js para que el cliente muestre
-// exactamente lo mismo que mostraba el frontend EJS.
+// Formato de datos compartido por todas las páginas.
 
 const FORMATO_FECHA = new Intl.DateTimeFormat("es-PE", {
     day: "2-digit",

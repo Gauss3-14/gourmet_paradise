@@ -1,6 +1,5 @@
-/* Estilos propios del catálogo.
-   Los estilos compartidos (hero, chips, tarjetas, grilla) viven en
-   /css/componentes.css y se retirarán de allí en la fase 6. */
+/* Estilos propios de esta página. Las reglas compartidas viven en
+   /css/base.css y /css/componentes.css. */
 
 .catalogo-accion {
     display: flex;
@@ -10,4 +9,79 @@
 
 .grid-catalogo:empty {
     display: none;
+}
+
+/* Reglas propias de la página (antes en componentes.css) */
+
+.catalogo-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    flex-wrap: wrap;
+    background: linear-gradient(135deg, #f0f9ff, #f5f3ff);
+    border: 1px solid #bae6fd;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+.catalogo-hero h3 {
+    font-size: 18px;
+    margin: 8px 0 5px;
+    color: #0f172a;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.catalogo-hero p {
+    font-size: 13px;
+    color: #475569;
+    max-width: 620px;
+    line-height: 1.6;
+}
+
+.catalogo-hero-pasos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.catalogo-hero-pasos span {
+    font-size: 11px;
+    font-weight: 700;
+    color: #0369a1;
+    background: #ffffff;
+    border: 1px solid #bae6fd;
+    border-radius: 999px;
+    padding: 5px 10px;
+    white-space: nowrap;
+}
+
+.chips-categorias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 14px 0;
+}
+
+.chip-activo {
+    background: #0284c7;
+    border-color: #0284c7;
+    color: #ffffff;
+}
+
+.resultado-conteo {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+@media (max-width: 600px) {
+.catalogo-hero {
+        padding: 16px;
+    }
+.catalogo-hero h3 {
+        font-size: 16px;
+    }
 }

@@ -1,8 +1,8 @@
 // Servicio del módulo de venta.
 //
 // Funciones puras: reciben datos, devuelven datos y lanzan ErrorNegocio.
-// No conocen req, res, sesiones ni plantillas. Las usan tanto las rutas EJS
-// heredadas (src/web/shopActions.js) como la API JSON (src/api/tienda.routes.js).
+// No conocen req, res, sesiones ni plantillas. Las usa la API JSON
+// (src/api/tienda.routes.js).
 
 const mongoose = require("mongoose");
 

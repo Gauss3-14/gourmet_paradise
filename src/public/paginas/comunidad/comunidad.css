@@ -1,6 +1,5 @@
-/* Estilos propios de la comunidad.
-   Feed, tarjetas y barra lateral son compartidos y viven en
-   /css/componentes.css hasta la fase 6. */
+/* Estilos propios de esta página. Las reglas compartidas viven en
+   /css/base.css y /css/componentes.css. */
 
 #feed:empty {
     display: none;

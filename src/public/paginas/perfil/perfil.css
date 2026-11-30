@@ -1,6 +1,5 @@
-/* Estilos propios del perfil.
-   La cabecera, las tarjetas y el layout son compartidos y viven en
-   /css/componentes.css hasta la fase 6. */
+/* Estilos propios de esta página. Las reglas compartidas viven en
+   /css/base.css y /css/componentes.css. */
 
 #perfil-publicaciones:empty {
     display: none;
@@ -8,4 +7,50 @@
 
 .lista-lateral .badge-estado {
     margin-right: 2px;
+}
+
+/* Reglas propias de la página (antes en componentes.css) */
+
+.perfil-cabecera {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+
+.perfil-info {
+    flex: 1;
+    min-width: 220px;
+}
+
+.perfil-info h2 {
+    font-size: 22px;
+}
+
+.perfil-bio {
+    font-size: 14px;
+    color: #475569;
+    margin-top: 8px;
+    max-width: 640px;
+}
+
+.perfil-acciones {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+.perfil-cabecera {
+        text-align: center;
+        justify-content: center;
+    }
+.perfil-info {
+        text-align: center;
+    }
 }

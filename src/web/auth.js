@@ -1,6 +1,7 @@
+// Autenticación, sesión y permisos.
+
 const UsuariosModel = require("../models/usuariosModel.js");
 const RolesModel = require("../models/rolesModel.js");
-const { setFlash } = require("./helpers.js");
 const { ErrorNegocio } = require("./errores.js");
 const { verificarClave, CLAVE_DEMO } = require("./passwords.js");
 
@@ -14,7 +15,9 @@ function esStaff(usuario) {
     if (esAdmin(usuario)) return true;
     const permisos = (usuario.rol && usuario.rol.permisos) || [];
     return permisos.some((permiso) =>
-        ["tickets.ver", "tickets.responder", "resenas.moderar", "publicaciones.moderar"].includes(permiso)
+        ["tickets.ver", "tickets.responder", "resenas.moderar", "publicaciones.moderar"].includes(
+            permiso
+        )
     );
 }
 
@@ -138,104 +141,6 @@ function usuarioPublico(usuario) {
     };
 }
 
-// Inicio de sesión clásico (formulario POST + redirect) heredado del frontend EJS.
-// El nuevo frontend usa POST /api/auth/login.
-async function iniciarSesion(req, res) {
-    try {
-        const usuario = await autenticar({
-            email: req.body.email,
-            clave: req.body.clave,
-            tipo: req.body.tipo
-        });
-
-        req.session.user = usuario;
-        await guardarSesion(req);
-
-        return res.redirect(esAdmin(usuario) ? "/admin" : "/catalogo");
-    } catch (error) {
-        if (!(error instanceof ErrorNegocio)) {
-            console.error("Error al iniciar sesión:", error);
-        }
-        setFlash(req, "error", error.message || "No se pudo iniciar sesión. Intenta nuevamente.");
-        return res.redirect(req.body.tipo === "admin" ? "/login?tipo=admin" : "/login");
-    }
-}
-
-function cerrarSesion(req, res) {
-    req.session.destroy(() => {
-        res.clearCookie("connect.sid");
-        res.redirect("/login");
-    });
-}
-
-function requireAuth(req, res, next) {
-    if (!req.session.user) {
-        setFlash(req, "error", "Inicia sesión para acceder a la comunidad.");
-        return res.redirect("/login");
-    }
-    return next();
-}
-
-function requireAdmin(req, res, next) {
-    if (!req.session.user) {
-        setFlash(req, "error", "Inicia sesión para acceder al panel.");
-        return res.redirect("/login");
-    }
-    if (!esAdmin(req.session.user)) {
-        setFlash(req, "error", "No cuentas con permisos de administrador.");
-        return res.redirect("/comunidad");
-    }
-    return next();
-}
-
-function requireStaff(req, res, next) {
-    if (!req.session.user) {
-        setFlash(req, "error", "Inicia sesión para acceder al soporte.");
-        return res.redirect("/login");
-    }
-    if (!esStaff(req.session.user)) {
-        setFlash(req, "error", "No cuentas con permisos de soporte.");
-        return res.redirect("/comunidad");
-    }
-    return next();
-}
-
-function requireCliente(req, res, next) {
-    if (!req.session.user) {
-        setFlash(req, "error", "Inicia sesión para comprar.");
-        return res.redirect("/login");
-    }
-    if (!esCliente(req.session.user)) {
-        setFlash(req, "error", "Usa una cuenta de cliente para comprar.");
-        return res.redirect("/catalogo");
-    }
-    return next();
-}
-
-function requirePedidos(req, res, next) {
-    if (!req.session.user) {
-        setFlash(req, "error", "Inicia sesión para ver los pedidos.");
-        return res.redirect("/login");
-    }
-    if (!puedeVerPedidos(req.session.user)) {
-        setFlash(req, "error", "No cuentas con permisos para ver los pedidos.");
-        return res.redirect("/comunidad");
-    }
-    return next();
-}
-
-function requireGestionPedidos(req, res, next) {
-    if (!req.session.user) {
-        setFlash(req, "error", "Inicia sesión para gestionar los pedidos.");
-        return res.redirect("/login");
-    }
-    if (!puedeGestionarPedidos(req.session.user)) {
-        setFlash(req, "error", "No cuentas con permisos para actualizar pedidos.");
-        return res.redirect("/comunidad");
-    }
-    return next();
-}
-
 module.exports = {
     CLAVE_DEMO,
     esAdmin,
@@ -248,13 +153,5 @@ module.exports = {
     guardarSesion,
     regenerarSesion,
     destruirSesion,
-    usuarioPublico,
-    iniciarSesion,
-    cerrarSesion,
-    requireAuth,
-    requireAdmin,
-    requireStaff,
-    requireCliente,
-    requirePedidos,
-    requireGestionPedidos
+    usuarioPublico
 };

@@ -1,7 +1,7 @@
 // Servicio del módulo social: comunidad, grupos, notificaciones y soporte.
 //
-// Igual que shopService.js: funciones puras, sin req/res. Las usan los
-// adaptadores EJS (src/web/actions.js) y la API JSON (src/api/social.routes.js).
+// Igual que shopService.js: funciones puras, sin req/res. Las usa la API JSON
+// (src/api/social.routes.js).
 
 const mongoose = require("mongoose");
 

@@ -1,6 +1,5 @@
-/* Estilos propios de la publicación.
-   Tarjetas, comentarios y layout son compartidos y viven en
-   /css/componentes.css hasta la fase 6. */
+/* Estilos propios de esta página. Las reglas compartidas viven en
+   /css/base.css y /css/componentes.css. */
 
 #post-card:empty,
 #comentarios-lista:empty {

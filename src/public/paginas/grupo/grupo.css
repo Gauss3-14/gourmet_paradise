@@ -1,6 +1,5 @@
-/* Estilos propios del detalle de grupo.
-   Cabecera, tarjetas y miembros son compartidos y viven en
-   /css/componentes.css hasta la fase 6. */
+/* Estilos propios de esta página. Las reglas compartidas viven en
+   /css/base.css y /css/componentes.css. */
 
 #grupo-publicaciones:empty {
     display: none;

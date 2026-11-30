@@ -1,4 +1,4 @@
-// Avisos flotantes. Reemplazan a los mensajes flash del frontend EJS.
+// Avisos flotantes de la interfaz.
 
 import { crearElemento } from "../../core/plantilla.js";
 
