@@ -113,7 +113,7 @@ El frontend EJS anterior sigue disponible y **comparte la misma sesión**, así 
 | --- | --- | --- |
 | 0 | Rama y punto de retorno | ✅ |
 | 1 | Núcleo JS, login estático y `/api/auth` | ✅ |
-| 2 | API JSON de la tienda y la comunidad | 🔄 tienda y admin listos; comunidad pendiente |
+| 2 | API JSON de la tienda y la comunidad | ✅ |
 | 3 | Catálogo, producto, carrito y checkout | ⏳ |
 | 4 | Pedidos y panel administrativo | ⏳ |
 | 5 | Comunidad, soporte, reseñas y perfil | ⏳ |
@@ -277,6 +277,39 @@ La respuesta del usuario nunca incluye `password_hash`. `GET /api/usuarios` tamb
 | `PATCH` | `/api/admin/pedidos/:id/estado` | `pedidos.actualizar_estado` |
 
 Todos los endpoints de la tienda exigen sesión, igual que el frontend anterior. Códigos de respuesta: `401` sin sesión, `403` sin permiso, `404` no existe o no te pertenece, `409` stock insuficiente o estado no permitido.
+
+### Comunidad
+
+| Método | Ruta | Acción |
+| --- | --- | --- |
+| `GET` | `/api/comunidad/feed` | Feed con `tab` y `pagina` |
+| `GET` | `/api/comunidad/publicaciones/:id` | Publicación con comentarios |
+| `POST` | `/api/comunidad/publicaciones` | Crear publicación o reseña |
+| `POST` | `/api/comunidad/publicaciones/:id/comentarios` | Comentar |
+| `POST` | `/api/comunidad/publicaciones/:id/reacciones` | Reaccionar (crear, cambiar o quitar) |
+| `POST` | `/api/comunidad/comentarios/:id/reacciones` | Reaccionar a un comentario |
+| `GET` | `/api/comunidad/grupos` | Grupos y membresías |
+| `GET` | `/api/comunidad/grupos/:slug` | Detalle del grupo |
+| `POST` | `/api/comunidad/grupos/:id/unirse` | Unirse al grupo |
+| `POST` | `/api/comunidad/grupos/:id/salir` | Salir del grupo |
+| `GET` | `/api/comunidad/notificaciones` | Bandeja de notificaciones |
+| `POST` | `/api/comunidad/notificaciones/:id/leer` | Marcar una como leída |
+| `POST` | `/api/comunidad/notificaciones/leer-todas` | Marcar todas como leídas |
+| `GET` | `/api/comunidad/resenas` | Reseñas con filtros de producto y calificación |
+
+### Soporte y perfil
+
+| Método | Ruta | Acción |
+| --- | --- | --- |
+| `GET` | `/api/soporte` | Tickets propios (todos para staff) |
+| `POST` | `/api/soporte` | Crear ticket |
+| `GET` | `/api/soporte/:id` | Hilo del ticket |
+| `POST` | `/api/soporte/:id/mensajes` | Responder |
+| `PATCH` | `/api/soporte/:id/estado` | Cambiar estado (solo staff) |
+| `GET` | `/api/perfil` | Perfil propio |
+| `GET` | `/api/perfil/:id` | Perfil público |
+
+Las rutas de comunidad, soporte y perfil viven en prefijos propios para no chocar con el CRUD genérico (`/api/publicaciones`, `/api/notificaciones`, `/api/resenas`).
 
 ### Colecciones y tipo de `_id`
 

@@ -4,6 +4,7 @@
 const {
     esAdmin,
     esCliente,
+    esStaff,
     puedeVerPedidos,
     puedeGestionarPedidos
 } = require("../web/auth.js");
@@ -56,6 +57,16 @@ function requiereGestionPedidos(req, res, next) {
     return next();
 }
 
+function requiereStaff(req, res, next) {
+    if (!req.session.user) {
+        return res.status(401).json({ error: "Inicia sesión para acceder al soporte." });
+    }
+    if (!esStaff(req.session.user)) {
+        return res.status(403).json({ error: "No cuentas con permisos de soporte." });
+    }
+    return next();
+}
+
 // Traduce ErrorNegocio a { error, status }. Lo demás sigue al manejador global.
 function manejadorErrores(error, req, res, next) {
     if (error instanceof ErrorNegocio) {
@@ -73,5 +84,6 @@ module.exports = {
     requiereCliente,
     requierePedidos,
     requiereGestionPedidos,
+    requiereStaff,
     manejadorErrores
 };

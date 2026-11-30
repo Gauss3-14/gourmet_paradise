@@ -11,6 +11,7 @@ const apiRoutes = require("./routes/index.routes.js");
 const authApiRoutes = require("./api/auth.routes.js");
 const tiendaApiRoutes = require("./api/tienda.routes.js");
 const adminApiRoutes = require("./api/admin.routes.js");
+const { comunidad: comunidadApiRoutes, soporte: soporteApiRoutes, perfil: perfilApiRoutes } = require("./api/social.routes.js");
 const webRoutes = require("./routes/web.routes.js");
 const helpers = require("./web/helpers.js");
 const { esAdmin, esStaff } = require("./web/auth.js");
@@ -103,6 +104,9 @@ app.get("/login", (req, res) => {
 app.use("/api/auth", authApiRoutes);
 app.use("/api/tienda", tiendaApiRoutes);
 app.use("/api/admin", adminApiRoutes);
+app.use("/api/comunidad", comunidadApiRoutes);
+app.use("/api/soporte", soporteApiRoutes);
+app.use("/api/perfil", perfilApiRoutes);
 
 // Rutas de la API REST
 app.use("/api", apiRoutes);

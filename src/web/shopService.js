@@ -11,7 +11,7 @@ const PedidosModel = require("../models/pedidosModel.js");
 const UsuariosModel = require("../models/usuariosModel.js");
 const { numero } = require("./helpers.js");
 const { ErrorNegocio } = require("./errores.js");
-const { crearNotificacion } = require("./actions.js");
+const { crearNotificacion } = require("./socialService.js");
 const { getCarrito, validarCupon, ESTADOS_PEDIDO } = require("./shopQueries.js");
 
 const METODOS_PAGO = ["TARJETA", "YAPE", "PLIN", "TRANSFERENCIA"];
