@@ -1,21 +1,67 @@
-// Importamos Libreria
+// Importamos Librerias
+const path = require("path");
 const express = require("express");
 const mongoose = require("mongoose");
+const session = require("express-session");
+const MongoStore = require("connect-mongo").MongoStore;
 
 const connectDB = require("./database.js");
-const routes = require("./routes/index.routes.js");
+const apiRoutes = require("./routes/index.routes.js");
+const webRoutes = require("./routes/web.routes.js");
+const helpers = require("./web/helpers.js");
+const { esAdmin, esStaff } = require("./web/auth.js");
+
+const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27019/gourmet_paradise_db";
+const PORT = process.env.PORT || 3000;
 
 // Generamos la app web
 const app = express();
-const PORT = process.env.PORT || 3000;
+
+// Configuración de vistas y archivos estáticos
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
+app.use(express.static(path.join(__dirname, "public")));
 
 // Middlewares para leer JSON y formularios
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.get("/", (req, res) => {
-    res.send("Gourmet Paradise API");
-});
+// Sesiones persistidas en MongoDB (colección "sesiones")
+app.use(
+    session({
+        secret: process.env.SESSION_SECRET || "gourmet-paradise-demo-secret",
+        resave: false,
+        saveUninitialized: false,
+        store: MongoStore.create({
+            mongoUrl: MONGO_URI,
+            dbName: "gourmet_paradise_db",
+            collectionName: "sesiones",
+            ttl: 60 * 60 * 24 * 7
+        }),
+        cookie: {
+            httpOnly: true,
+            sameSite: "lax",
+            maxAge: 1000 * 60 * 60 * 24 * 7
+        }
+    })
+);
+
+// Helpers disponibles en todas las plantillas EJS
+app.locals.numero = helpers.numero;
+app.locals.fmtFecha = helpers.fmtFecha;
+app.locals.fmtFechaCorta = helpers.fmtFechaCorta;
+app.locals.tiempo = helpers.tiempo;
+app.locals.iniciales = helpers.iniciales;
+app.locals.estrellas = helpers.estrellas;
+app.locals.claseEstado = helpers.claseEstado;
+app.locals.clasePrioridad = helpers.clasePrioridad;
+app.locals.iconoNotificacion = helpers.iconoNotificacion;
+app.locals.etiquetaEstado = helpers.etiquetaEstado;
+app.locals.etiquetaCategoria = helpers.etiquetaCategoria;
+app.locals.etiquetaEstadoPedido = helpers.etiquetaEstadoPedido;
+app.locals.claseEstadoPedido = helpers.claseEstadoPedido;
+app.locals.esAdmin = esAdmin;
+app.locals.esStaff = esStaff;
 
 app.get("/health", (req, res) => {
     res.json({
@@ -24,27 +70,66 @@ app.get("/health", (req, res) => {
     });
 });
 
-// Rutas de la API
-app.use("/api", routes);
+// Rutas de la API REST
+app.use("/api", apiRoutes);
 
-// Ruta no encontrada
-app.use((req, res) => {
+// Cualquier ruta /api no encontrada responde en JSON
+app.use("/api", (req, res) => {
     res.status(404).json({ error: "Ruta no encontrada" });
+});
+
+// Rutas del frontend server-side
+app.use(webRoutes);
+
+// Página no encontrada
+app.use((req, res) => {
+    res.status(404).render("error", {
+        title: "Página no encontrada",
+        activo: "",
+        codigo: 404,
+        mensaje: "La página que buscas no existe.",
+        detalle: req.originalUrl,
+        user: res.locals.user || null,
+        flash: res.locals.flash || null,
+        noLeidas: res.locals.noLeidas || 0,
+        currentUrl: req.originalUrl
+    });
 });
 
 // Manejo de errores
 app.use((err, req, res, next) => {
-    if (err.name === "CastError") {
-        return res.status(400).json({ error: "ID invalido" });
+    if (res.headersSent) return next(err);
+
+    if (req.originalUrl.startsWith("/api")) {
+        if (err.name === "CastError") {
+            return res.status(400).json({ error: "ID invalido" });
+        }
+        if (err.code === 11000) {
+            return res.status(409).json({ error: "Registro duplicado" });
+        }
+        if (err.name === "ValidationError") {
+            return res.status(400).json({ error: err.message });
+        }
+        console.error(err);
+        return res.status(500).json({ error: "Error interno del servidor" });
     }
-    if (err.code === 11000) {
-        return res.status(409).json({ error: "Registro duplicado" });
-    }
-    if (err.name === "ValidationError") {
-        return res.status(400).json({ error: err.message });
-    }
+
     console.error(err);
-    res.status(500).json({ error: "Error interno del servidor" });
+    const estado = err.name === "CastError" ? 400 : 500;
+    return res.status(estado).render("error", {
+        title: "Error del servidor",
+        activo: "",
+        codigo: estado,
+        mensaje:
+            estado === 400
+                ? "La dirección solicitada no es válida."
+                : "Ocurrió un error inesperado. Intenta nuevamente.",
+        detalle: "",
+        user: res.locals.user || null,
+        flash: res.locals.flash || null,
+        noLeidas: res.locals.noLeidas || 0,
+        currentUrl: req.originalUrl
+    });
 });
 
 connectDB()

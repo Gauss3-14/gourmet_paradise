@@ -1,0 +1,5 @@
+<% if (locals.flash) { %>
+<div class="alerta alerta-<%= flash.tipo === "error" ? "error" : "exito" %>">
+    <%= flash.mensaje %>
+</div>
+<% } %>

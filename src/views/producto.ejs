@@ -1,0 +1,170 @@
+<%- include("partials/head", { title: producto.nombre }) %>
+<%- include("partials/nav") %>
+
+<div class="subtitulo-acciones">
+    <a href="/catalogo" class="enlace-volver">← Volver a la tienda</a>
+</div>
+
+<div class="producto-detalle">
+    <section class="producto-principal panel-lateral">
+        <div class="producto-cabecera">
+            <div>
+                <span class="card-categoria">
+                    <%= producto.categoria && producto.categoria.nombre ? producto.categoria.nombre : "Gourmet" %>
+                </span>
+                <h2><%= producto.nombre %></h2>
+                <% if (producto.marca && producto.marca.nombre) { %>
+                <p class="texto-suave">Marca: <strong><%= producto.marca.nombre %></strong></p>
+                <% } %>
+            </div>
+            <div class="producto-rating producto-rating-lg">
+                <span class="estrellas"><%= estrellas(producto.resumen.promedio) %></span>
+                <strong><%= producto.resumen.promedio.toFixed(1) %></strong>
+                <span class="texto-suave"><%= producto.resumen.total %> reseña<%= producto.resumen.total === 1 ? "" : "s" %></span>
+            </div>
+        </div>
+
+        <p class="producto-descripcion"><%= producto.descripcion %></p>
+
+        <div class="producto-datos">
+            <% if (producto.notas_de_cata) { %>
+            <div class="producto-dato">
+                <span class="texto-suave">Notas de cata</span>
+                <strong><%= producto.notas_de_cata %></strong>
+            </div>
+            <% } %>
+            <% if (producto.maridaje_sugerido) { %>
+            <div class="producto-dato">
+                <span class="texto-suave">Maridaje sugerido</span>
+                <strong><%= producto.maridaje_sugerido %></strong>
+            </div>
+            <% } %>
+            <% if (producto.valle_o_region) { %>
+            <div class="producto-dato">
+                <span class="texto-suave">Origen</span>
+                <strong><%= producto.valle_o_region %></strong>
+            </div>
+            <% } %>
+        </div>
+    </section>
+
+    <aside class="producto-compra panel-lateral">
+        <h3>Elige tu presentación</h3>
+        <% if (!producto.variantes.length) { %>
+        <div class="empty-state">
+            <span class="icono">📦</span>
+            <p>Este producto todavía no tiene presentaciones disponibles.</p>
+        </div>
+        <% } %>
+
+        <div class="variantes-lista">
+            <% producto.variantes.forEach((variante) => { %>
+            <div class="variante-item <%= variante.disponible ? "" : "variante-agotada" %>">
+                <div class="variante-info">
+                    <strong><%= variante.presentacion %></strong>
+                    <span class="texto-suave"><code><%= variante.sku %></code></span>
+                    <div class="variante-precio">
+                        <span class="precio-actual">S/ <%= variante.precio_efectivo.toFixed(2) %></span>
+                        <% if (variante.precio_oferta_num > 0 && variante.precio_oferta_num < variante.precio_regular_num) { %>
+                        <span class="precio-tachado">S/ <%= variante.precio_regular_num.toFixed(2) %></span>
+                        <% } %>
+                    </div>
+                    <span class="stock-tag <%= variante.disponible ? "" : "stock-agotado" %>">
+                        <%= variante.disponible ? "Stock: " + variante.stock + " unids." : "Agotado" %>
+                    </span>
+                </div>
+
+                <% if (variante.disponible) { %>
+                <form method="POST" action="/carrito/agregar" class="variante-form">
+                    <input type="hidden" name="id_variante" value="<%= variante._id %>">
+                    <input type="hidden" name="volver" value="<%= currentUrl %>">
+                    <input type="number" name="cantidad" value="1" min="1" max="<%= variante.stock %>" class="form-control input-cantidad">
+                    <button type="submit" class="btn btn-success btn-sm">+ Agregar</button>
+                </form>
+                <% } %>
+            </div>
+            <% }) %>
+        </div>
+
+        <% if (esClienteUsuario) { %>
+        <a href="/carrito" class="btn btn-primary btn-block">Ir al carrito (<%= carritoCount %>)</a>
+        <% } else { %>
+        <a href="/admin/pedidos" class="btn btn-primary btn-block">Gestionar pedidos</a>
+        <% } %>
+    </aside>
+</div>
+
+<section class="panel-lateral resenas-producto">
+    <div class="titulo-seccion">
+        <div>
+            <h2>Reseñas del producto</h2>
+            <p class="subtitulo">Opiniones de la comunidad, con compra verificada cuando corresponde</p>
+        </div>
+        <% if (esClienteUsuario) { %>
+        <a class="btn btn-secondary btn-sm" href="/publicacion/nueva?tipo=resena&producto=<%= producto._id %>">Escribir reseña</a>
+        <% } %>
+    </div>
+
+    <% if (!resenas.length) { %>
+    <div class="empty-state">
+        <span class="icono">⭐</span>
+        <p>Todavía no hay reseñas de este producto.</p>
+    </div>
+    <% } %>
+
+    <% resenas.forEach((resena) => { %>
+    <article class="resena-card">
+        <div class="resena-cabecera">
+            <div>
+                <span class="resena-producto">🍷 <%= producto.nombre %></span>
+                <div class="post-meta">
+                    por <a href="/perfil/<%= resena.usuario.id_usuario %>"><%= resena.usuario.nombre %></a>
+                    · <%= fmtFecha(resena.fecha_resena) %>
+                </div>
+            </div>
+            <div class="resena-cabecera-derecha">
+                <span class="estrellas"><%= estrellas(resena.calificacion) %></span>
+                <% if (resena.compra_verificada) { %><span class="chip chip-verificado">Compra verificada</span><% } %>
+            </div>
+        </div>
+        <p class="resena-texto"><%= resena.comentario %></p>
+    </article>
+    <% }) %>
+</section>
+
+<% if (publicaciones.length) { %>
+<section class="panel-lateral">
+    <div class="titulo-seccion">
+        <div>
+            <h2>Conversaciones sobre este producto</h2>
+            <p class="subtitulo">Publicaciones de la comunidad</p>
+        </div>
+        <a class="enlace-accion" href="/comunidad?tab=resenas">Ver comunidad →</a>
+    </div>
+    <% publicaciones.forEach((publicacion) => { %>
+    <div class="producto-publicacion">
+        <a href="/publicacion/<%= publicacion._id %>"><strong><%= publicacion.autor.nombre %></strong></a>
+        <span class="texto-suave">· <%= tiempo(publicacion.creado_en) %></span>
+        <p><%= publicacion.contenido %></p>
+    </div>
+    <% }) %>
+</section>
+<% } %>
+
+<% if (relacionados.length) { %>
+<section class="relacionados">
+    <div class="titulo-seccion">
+        <div>
+            <h2>También te puede gustar</h2>
+            <p class="subtitulo">Más productos de la misma categoría</p>
+        </div>
+    </div>
+    <div class="grid-catalogo">
+        <% relacionados.forEach((producto) => { %>
+        <%- include("partials/producto-card", { producto }) %>
+        <% }) %>
+    </div>
+</section>
+<% } %>
+
+<%- include("partials/footer") %>

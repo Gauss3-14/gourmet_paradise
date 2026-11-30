@@ -1,0 +1,105 @@
+<%- include("partials/head", { title: "Crear publicación" }) %>
+<%- include("partials/nav") %>
+
+<div class="subtitulo-acciones">
+    <a href="/comunidad" class="enlace-volver">← Volver a la comunidad</a>
+</div>
+
+<div class="titulo-seccion">
+    <div>
+        <h2>Nueva publicación</h2>
+        <p class="subtitulo">Comparte una experiencia o publica una reseña de producto</p>
+    </div>
+</div>
+
+<form method="POST" action="/publicacion/nueva" class="panel-lateral formulario-publicacion">
+    <div class="form-grid">
+        <div class="form-group">
+            <label for="tipo">Tipo de contenido</label>
+            <select id="tipo" name="tipo" class="form-control">
+                <option value="publicacion" <%= tipoInicial === "publicacion" ? "selected" : "" %>>Publicación</option>
+                <option value="resena" <%= tipoInicial === "resena" ? "selected" : "" %>>Reseña de producto</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="grupo_id">Grupo (opcional)</label>
+            <select id="grupo_id" name="grupo_id" class="form-control">
+                <option value="">Sin grupo</option>
+                <% grupos.forEach((grupo) => { %>
+                <option value="<%= grupo._id %>" <%= String(grupoSeleccionado) === String(grupo._id) ? "selected" : "" %>>
+                    <%= grupo.nombre %>
+                </option>
+                <% }) %>
+            </select>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="contenido">Contenido</label>
+        <textarea id="contenido" name="contenido" class="form-control" rows="6" maxlength="3000" placeholder="¿Qué quieres compartir con la comunidad?" required></textarea>
+        <p class="form-ayuda">Máximo 3000 caracteres. Para reseñas, este texto será el comentario de la reseña.</p>
+    </div>
+
+    <div id="campos-resena">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="producto_id">Producto</label>
+                <select id="producto_id" name="producto_id" class="form-control">
+                    <option value="">Selecciona un producto</option>
+                    <% productos.forEach((producto) => { %>
+                    <option value="<%= producto._id %>" <%= String(productoSeleccionado) === String(producto._id) ? "selected" : "" %>>
+                        <%= producto.nombre %><% if (producto.precio_min) { %> · S/ <%= numero(producto.precio_min).toFixed(2) %><% } %>
+                    </option>
+                    <% }) %>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="calificacion">Calificación</label>
+                <select id="calificacion" name="calificacion" class="form-control">
+                    <option value="5">★★★★★ (5)</option>
+                    <option value="4">★★★★☆ (4)</option>
+                    <option value="3">★★★☆☆ (3)</option>
+                    <option value="2">★★☆☆☆ (2)</option>
+                    <option value="1">★☆☆☆☆ (1)</option>
+                </select>
+            </div>
+        </div>
+        <p class="form-ayuda">
+            La compra verificada se calcula automáticamente con tus pedidos entregados.
+        </p>
+    </div>
+
+    <div class="form-group">
+        <label for="etiquetas">Etiquetas (opcional)</label>
+        <input type="text" id="etiquetas" name="etiquetas" class="form-control" placeholder="cafe-de-especialidad, maridaje, postventa">
+        <p class="form-ayuda">Separa las etiquetas con comas. Se guardan sin el símbolo #.</p>
+    </div>
+
+    <div class="acciones-form">
+        <a href="/comunidad" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">Publicar</button>
+    </div>
+</form>
+
+<script>
+(function () {
+    const tipo = document.getElementById("tipo");
+    const campos = document.getElementById("campos-resena");
+    const producto = document.getElementById("producto_id");
+    const calificacion = document.getElementById("calificacion");
+
+    function actualizar() {
+        const esResena = tipo.value === "resena";
+        campos.style.display = esResena ? "" : "none";
+        producto.required = esResena;
+        calificacion.required = esResena;
+    }
+
+    tipo.addEventListener("change", actualizar);
+    actualizar();
+})();
+</script>
+
+<%- include("partials/footer") %>

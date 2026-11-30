@@ -1,0 +1,109 @@
+<%- include("partials/head", { title: "Ticket " + ticket.numero_ticket }) %>
+<%- include("partials/nav") %>
+
+<div class="subtitulo-acciones">
+    <a href="/soporte" class="enlace-volver">← Volver a soporte</a>
+</div>
+
+<div class="panel-lateral cabecera-ticket">
+    <div class="ticket-titulo">
+        <div>
+            <span class="texto-suave"><%= ticket.numero_ticket %></span>
+            <h2><%= ticket.asunto %></h2>
+        </div>
+        <span class="badge <%= claseEstado(ticket.estado) %>"><%= etiquetaEstado(ticket.estado) %></span>
+    </div>
+
+    <div class="ticket-meta">
+        <span>👤 <%= ticket.usuario && ticket.usuario.nombre ? ticket.usuario.nombre : "-" %></span>
+        <% if (esStaff && ticket.usuario && ticket.usuario.email) { %><span>✉️ <%= ticket.usuario.email %></span><% } %>
+        <span>📂 <%= etiquetaCategoria(ticket.categoria) %></span>
+        <span>⚡ <span class="badge <%= clasePrioridad(ticket.prioridad) %>"><%= ticket.prioridad %></span></span>
+        <span>💬 <%= ticket.mensajes_count || 0 %> mensajes</span>
+        <span>🕒 <%= fmtFecha(ticket.creado_en) %></span>
+    </div>
+
+    <% if (ticket.pedido && ticket.pedido.id_pedido) { %>
+    <div class="ticket-pedido">
+        <span class="chip chip-post">📦 Pedido asociado</span>
+        <a href="/pedido/<%= ticket.pedido.id_pedido %>"><strong><%= ticket.pedido.numero_pedido %></strong></a>
+    </div>
+    <% } %>
+</div>
+
+<div class="layout-social">
+    <section class="columna-principal">
+        <div class="ticket-hilo" id="hilo">
+            <% if (!mensajes.length) { %>
+            <div class="empty-state">
+                <span class="icono">💬</span>
+                <p>Este ticket todavía no tiene mensajes.</p>
+            </div>
+            <% } %>
+
+            <% mensajes.forEach((mensaje) => { %>
+            <div class="burbuja <%= Number(mensaje.autor.id_usuario) === Number(user._id) ? "propia" : "" %> <%= mensaje.es_interno ? "interna" : "" %>">
+                <div class="burbuja-cabecera">
+                    <strong><%= mensaje.autor.nombre %></strong>
+                    <span class="chip"><%= mensaje.autor.rol %></span>
+                    <% if (mensaje.es_interno) { %><span class="chip chip-resena">Nota interna</span><% } %>
+                    <span><%= fmtFecha(mensaje.creado_en) %></span>
+                </div>
+                <p><%= mensaje.mensaje %></p>
+            </div>
+            <% }) %>
+        </div>
+
+        <div class="respuesta-caja">
+            <h3>Responder</h3>
+            <form method="POST" action="/soporte/<%= ticket._id %>/mensaje">
+                <div class="form-group">
+                    <textarea name="mensaje" class="form-control" rows="4" maxlength="3000" placeholder="Escribe tu respuesta..." required></textarea>
+                </div>
+                <% if (esStaff) { %>
+                <label class="checkbox-linea">
+                    <input type="checkbox" name="es_interno">
+                    Nota interna (solo visible para el equipo de soporte)
+                </label>
+                <% } %>
+                <div class="acciones-form">
+                    <button type="submit" class="btn btn-primary">Enviar respuesta</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <aside class="sidebar">
+        <div class="panel-lateral">
+            <h3>Información del ticket</h3>
+            <div class="stat-mini"><span>Estado</span><strong><%= etiquetaEstado(ticket.estado) %></strong></div>
+            <div class="stat-mini"><span>Prioridad</span><strong><%= ticket.prioridad %></strong></div>
+            <div class="stat-mini"><span>Categoría</span><strong><%= etiquetaCategoria(ticket.categoria) %></strong></div>
+            <div class="stat-mini"><span>Creado</span><strong><%= fmtFechaCorta(ticket.creado_en) %></strong></div>
+            <div class="stat-mini"><span>Último mensaje</span><strong><%= tiempo(ticket.ultimo_mensaje_en) %></strong></div>
+            <% if (ticket.cerrado_en) { %>
+            <div class="stat-mini"><span>Cerrado</span><strong><%= fmtFechaCorta(ticket.cerrado_en) %></strong></div>
+            <% } %>
+        </div>
+
+        <% if (esStaff) { %>
+        <div class="panel-lateral">
+            <h3>Gestión del ticket</h3>
+            <form method="POST" action="/soporte/<%= ticket._id %>/estado" class="form-estado">
+                <div class="form-group">
+                    <label for="estado">Cambiar estado</label>
+                    <select id="estado" name="estado" class="form-control">
+                        <option value="abierto" <%= ticket.estado === "abierto" ? "selected" : "" %>>Abierto</option>
+                        <option value="en_proceso" <%= ticket.estado === "en_proceso" ? "selected" : "" %>>En proceso</option>
+                        <option value="resuelto" <%= ticket.estado === "resuelto" ? "selected" : "" %>>Resuelto</option>
+                        <option value="cerrado" <%= ticket.estado === "cerrado" ? "selected" : "" %>>Cerrado</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-sm">Actualizar estado</button>
+            </form>
+        </div>
+        <% } %>
+    </aside>
+</div>
+
+<%- include("partials/footer") %>

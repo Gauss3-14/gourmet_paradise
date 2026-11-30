@@ -8,6 +8,10 @@ services:
     environment:
       - MONGO_URI=mongodb://database:27017/gourmet_paradise_db
       - PORT=3000
+
+    volumes:
+      - ./src:/usr/src/app/src # Sincroniza tu carpeta local src con el contenedor
+    command: npm start
     depends_on:
       database:
         condition: service_healthy

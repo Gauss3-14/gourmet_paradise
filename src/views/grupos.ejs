@@ -1,0 +1,62 @@
+<%- include("partials/head", { title: "Grupos" }) %>
+<%- include("partials/nav") %>
+
+<div class="titulo-seccion">
+    <div>
+        <h2>Grupos de la comunidad</h2>
+        <p class="subtitulo">Únete a grupos por temática y comparte con otros aficionados</p>
+    </div>
+</div>
+
+<div class="tabs">
+    <a class="tab-btn <%= tab === "todos" ? "activo" : "" %>" href="/grupos?tab=todos">Todos (<%= totalTodos %>)</a>
+    <a class="tab-btn <%= tab === "mios" ? "activo" : "" %>" href="/grupos?tab=mios">Mis grupos (<%= totalMios %>)</a>
+</div>
+
+<% if (!grupos.length) { %>
+<div class="empty-state">
+    <span class="icono">👥</span>
+    <p><%= tab === "mios" ? "Aún no perteneces a ningún grupo." : "No hay grupos disponibles." %></p>
+    <a href="/grupos?tab=todos" class="btn btn-primary btn-sm">Ver todos los grupos</a>
+</div>
+<% } %>
+
+<div class="grid-grupos">
+    <% grupos.forEach((grupo) => { %>
+    <article class="grupo-card">
+        <div class="grupo-cabecera">
+            <span class="grupo-avatar">👥</span>
+            <div>
+                <h3><%= grupo.nombre %></h3>
+                <span class="texto-suave">
+                    <%= grupo.categoria && grupo.categoria.nombre ? grupo.categoria.nombre : "Comunidad" %>
+                </span>
+            </div>
+        </div>
+
+        <p><%= grupo.descripcion %></p>
+
+        <div class="grupo-meta">
+            <span>👥 <%= grupo.miembros_reales %> miembros</span>
+            <span><%= grupo.privacidad === "privado" ? "🔒 Privado" : "🌐 Público" %></span>
+        </div>
+
+        <div class="grupo-acciones">
+            <a href="/grupo/<%= grupo.slug %>" class="btn btn-secondary btn-sm">Ver grupo</a>
+            <% if (grupo.esMiembro) { %>
+            <form method="POST" action="/grupo/<%= grupo._id %>/salir">
+                <input type="hidden" name="volver" value="/grupos?tab=<%= tab %>">
+                <button type="submit" class="btn btn-danger btn-sm">Salir</button>
+            </form>
+            <% } else { %>
+            <form method="POST" action="/grupo/<%= grupo._id %>/unirse">
+                <input type="hidden" name="volver" value="/grupos?tab=<%= tab %>">
+                <button type="submit" class="btn btn-success btn-sm">Unirme</button>
+            </form>
+            <% } %>
+        </div>
+    </article>
+    <% }) %>
+</div>
+
+<%- include("partials/footer") %>

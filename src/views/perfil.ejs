@@ -1,0 +1,138 @@
+<%- include("partials/head", { title: esPropio ? "Mi perfil" : "Perfil" }) %>
+<%- include("partials/nav") %>
+
+<div class="perfil-cabecera">
+    <span class="avatar avatar-xl">
+        <% if (usuario.avatar) { %><img src="<%= usuario.avatar %>" alt=""><% } else { %><%= iniciales(usuario.nombre + " " + (usuario.apellido || "")) %><% } %>
+    </span>
+    <div class="perfil-info">
+        <h2><%= usuario.nombre %> <%= usuario.apellido || "" %></h2>
+        <p class="texto-suave">@<%= usuario.nombre_usuario %> · <%= usuario.email %></p>
+        <div class="post-chips">
+            <span class="chip"><%= usuario.rol && usuario.rol.nombre ? usuario.rol.nombre : "Cliente" %></span>
+            <% if (usuario.estado) { %><span class="chip"><%= usuario.estado %></span><% } %>
+            <% if (usuario.creado_en) { %><span class="chip">Miembro desde <%= fmtFechaCorta(usuario.creado_en) %></span><% } %>
+        </div>
+        <% if (usuario.biografia) { %><p class="perfil-bio"><%= usuario.biografia %></p><% } %>
+    </div>
+    <% if (esPropio) { %>
+    <div class="perfil-acciones">
+        <a href="/publicacion/nueva" class="btn btn-primary btn-sm">+ Publicar</a>
+        <a href="/catalogo" class="btn btn-secondary btn-sm">Ir a la tienda</a>
+        <a href="/pedidos" class="btn btn-secondary btn-sm">Mis pedidos</a>
+    </div>
+    <% } %>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-valor"><%= estadisticas.publicaciones %></span>
+        <span class="stat-label">Publicaciones</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-valor"><%= estadisticas.resenas %></span>
+        <span class="stat-label">Reseñas</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-valor"><%= estadisticas.grupos %></span>
+        <span class="stat-label">Grupos</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-valor"><%= estadisticas.reaccionesRecibidas %></span>
+        <span class="stat-label">Reacciones recibidas</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-valor"><%= estadisticas.reaccionesDadas %></span>
+        <span class="stat-label">Reacciones dadas</span>
+    </div>
+    <% if (esPropio) { %>
+    <div class="stat-card">
+        <span class="stat-valor"><%= estadisticas.pedidos %></span>
+        <span class="stat-label">Pedidos realizados</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-valor">S/ <%= estadisticas.compras.toFixed(2) %></span>
+        <span class="stat-label">Total comprado</span>
+    </div>
+    <% } %>
+</div>
+
+<div class="layout-social">
+    <section class="columna-principal">
+        <div class="titulo-seccion">
+            <div>
+                <h2>Publicaciones</h2>
+                <p class="subtitulo">Actividad reciente de <%= usuario.nombre %></p>
+            </div>
+        </div>
+
+        <% if (!publicaciones.length) { %>
+        <div class="empty-state">
+            <span class="icono">🗒️</span>
+            <p><%= esPropio ? "Todavía no has publicado nada." : "Este usuario todavía no tiene publicaciones." %></p>
+            <% if (esPropio) { %><a href="/publicacion/nueva" class="btn btn-primary btn-sm">Crear publicación</a><% } %>
+        </div>
+        <% } %>
+
+        <% publicaciones.forEach((publicacion) => { %>
+        <%- include("partials/post-card", { post: publicacion, miTipo: miReaccion[String(publicacion._id)] }) %>
+        <% }) %>
+    </section>
+
+    <aside class="sidebar">
+        <% if (esPropio && pedidos.length) { %>
+        <div class="panel-lateral">
+            <h3>Últimos pedidos</h3>
+            <ul class="lista-lateral">
+                <% pedidos.forEach((pedido) => { %>
+                <li>
+                    <a href="/pedido/<%= pedido._id %>"><strong><%= pedido.numero_pedido %></strong></a>
+                    <div class="texto-suave">
+                        <span class="badge-estado <%= claseEstadoPedido(pedido.estado_pedido) %>"><%= etiquetaEstadoPedido(pedido.estado_pedido) %></span>
+                        · S/ <%= numero(pedido.total).toFixed(2) %>
+                    </div>
+                </li>
+                <% }) %>
+            </ul>
+            <a href="/pedidos" class="enlace-accion">Ver todos mis pedidos →</a>
+        </div>
+        <% } %>
+
+        <div class="panel-lateral">
+            <h3>Grupos</h3>
+            <% if (!grupos.length) { %>
+            <p class="texto-suave">Sin grupos todavía.</p>
+            <% } else { %>
+            <ul class="lista-lateral">
+                <% grupos.forEach((grupo) => { %>
+                <li><a href="/grupo/<%= grupo.slug %>">👥 <%= grupo.nombre %></a></li>
+                <% }) %>
+            </ul>
+            <% } %>
+        </div>
+
+        <div class="panel-lateral">
+            <h3>Últimas reseñas</h3>
+            <% if (!resenas.length) { %>
+            <p class="texto-suave">Sin reseñas todavía.</p>
+            <% } else { %>
+            <ul class="lista-lateral">
+                <% resenas.forEach((resena) => { %>
+                <li>
+                    <div><strong><%= resena.producto.nombre %></strong></div>
+                    <div class="texto-suave">
+                        <span class="estrellas"><%= estrellas(resena.calificacion) %></span>
+                        · <%= fmtFechaCorta(resena.fecha_resena) %>
+                    </div>
+                    <% if (resena.id_publicacion) { %>
+                    <a class="enlace-accion" href="/publicacion/<%= resena.id_publicacion %>">Ver publicación →</a>
+                    <% } %>
+                </li>
+                <% }) %>
+            </ul>
+            <% } %>
+        </div>
+    </aside>
+</div>
+
+<%- include("partials/footer") %>

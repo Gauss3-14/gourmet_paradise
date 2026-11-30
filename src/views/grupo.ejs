@@ -1,0 +1,98 @@
+<%- include("partials/head", { title: grupo.nombre }) %>
+<%- include("partials/nav") %>
+
+<div class="subtitulo-acciones">
+    <a href="/grupos" class="enlace-volver">← Volver a grupos</a>
+</div>
+
+<div class="cabecera-grupo">
+    <div class="grupo-cabecera">
+        <span class="grupo-avatar grupo-avatar-lg">👥</span>
+        <div>
+            <h2><%= grupo.nombre %></h2>
+            <div class="post-chips">
+                <span class="chip"><%= grupo.categoria && grupo.categoria.nombre ? grupo.categoria.nombre : "Comunidad" %></span>
+                <span class="chip"><%= grupo.privacidad === "privado" ? "🔒 Privado" : "🌐 Público" %></span>
+                <span class="chip">👥 <%= miembros.length %> miembros</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grupo-acciones">
+        <a href="/publicacion/nueva?grupo=<%= grupo._id %>" class="btn btn-primary btn-sm">+ Publicar aquí</a>
+        <% if (grupo.esMiembro) { %>
+        <form method="POST" action="/grupo/<%= grupo._id %>/salir">
+            <input type="hidden" name="volver" value="/grupo/<%= grupo.slug %>">
+            <button type="submit" class="btn btn-danger btn-sm">Salir del grupo</button>
+        </form>
+        <% } else { %>
+        <form method="POST" action="/grupo/<%= grupo._id %>/unirse">
+            <input type="hidden" name="volver" value="/grupo/<%= grupo.slug %>">
+            <button type="submit" class="btn btn-success btn-sm">Unirme al grupo</button>
+        </form>
+        <% } %>
+    </div>
+</div>
+
+<div class="layout-social">
+    <section class="columna-principal">
+        <div class="titulo-seccion">
+            <div>
+                <h2>Publicaciones del grupo</h2>
+                <p class="subtitulo"><%= publicaciones.length %> publicación<%= publicaciones.length === 1 ? "" : "es" %> reciente<%= publicaciones.length === 1 ? "" : "s" %></p>
+            </div>
+        </div>
+
+        <% if (!publicaciones.length) { %>
+        <div class="empty-state">
+            <span class="icono">🗒️</span>
+            <p>Este grupo todavía no tiene publicaciones.</p>
+            <a href="/publicacion/nueva?grupo=<%= grupo._id %>" class="btn btn-primary btn-sm">Crear la primera</a>
+        </div>
+        <% } %>
+
+        <% publicaciones.forEach((publicacion) => { %>
+        <%- include("partials/post-card", { post: publicacion, miTipo: miReaccion[String(publicacion._id)] }) %>
+        <% }) %>
+    </section>
+
+    <aside class="sidebar">
+        <div class="panel-lateral">
+            <h3>Acerca del grupo</h3>
+            <p><%= grupo.descripcion %></p>
+            <div class="stat-mini"><span>Categoría</span><strong><%= grupo.categoria && grupo.categoria.nombre ? grupo.categoria.nombre : "Comunidad" %></strong></div>
+            <div class="stat-mini"><span>Creado</span><strong><%= fmtFechaCorta(grupo.creado_en) %></strong></div>
+            <div class="stat-mini"><span>Miembros</span><strong><%= miembros.length %></strong></div>
+        </div>
+
+        <% if (grupo.reglas && grupo.reglas.length) { %>
+        <div class="panel-lateral">
+            <h3>Reglas del grupo</h3>
+            <ul class="reglas">
+                <% grupo.reglas.forEach((regla) => { %>
+                <li><%= regla %></li>
+                <% }) %>
+            </ul>
+        </div>
+        <% } %>
+
+        <div class="panel-lateral">
+            <h3>Miembros</h3>
+            <div class="miembros-lista">
+                <% miembros.slice(0, 12).forEach((miembro) => { %>
+                <a class="miembro" href="/perfil/<%= miembro.id_usuario %>">
+                    <span class="avatar avatar-sm">
+                        <% if (miembro.usuario.avatar) { %><img src="<%= miembro.usuario.avatar %>" alt=""><% } else { %><%= iniciales(miembro.usuario.nombre + " " + (miembro.usuario.apellido || "")) %><% } %>
+                    </span>
+                    <span>
+                        <%= miembro.usuario.nombre %> <%= miembro.usuario.apellido || "" %>
+                        <% if (miembro.rol && miembro.rol !== "miembro") { %><span class="chip"><%= miembro.rol %></span><% } %>
+                    </span>
+                </a>
+                <% }) %>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<%- include("partials/footer") %>

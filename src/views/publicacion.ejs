@@ -1,0 +1,101 @@
+<%- include("partials/head", { title: "Publicación" }) %>
+<%- include("partials/nav") %>
+
+<div class="subtitulo-acciones">
+    <a href="/comunidad" class="enlace-volver">← Volver a la comunidad</a>
+</div>
+
+<div class="layout-social">
+    <section class="columna-principal">
+        <%- include("partials/post-card", { post: publicacion, miTipo: miReaccionPublicacion }) %>
+
+        <% if (publicacion.resena) { %>
+        <div class="panel-lateral resena-destacada">
+            <h3>Detalle de la reseña</h3>
+            <div class="resena-cabecera">
+                <span class="resena-producto">🍷 <%= publicacion.resena.producto.nombre %></span>
+                <span class="estrellas"><%= estrellas(publicacion.resena.calificacion) %></span>
+            </div>
+            <p class="resena-texto"><%= publicacion.resena.comentario %></p>
+            <div class="resena-pie">
+                <span>Reseña #<%= publicacion.resena._id %></span>
+                <span><%= fmtFecha(publicacion.resena.fecha_resena) %></span>
+                <% if (publicacion.resena.compra_verificada) { %><span class="chip chip-verificado">Compra verificada</span><% } %>
+                <span class="chip"><%= etiquetaEstado(publicacion.resena.estado) %></span>
+            </div>
+        </div>
+        <% } %>
+
+        <section class="comentarios-seccion" id="comentarios">
+            <div class="titulo-seccion">
+                <div>
+                    <h2>Comentarios</h2>
+                    <p class="subtitulo"><%= comentarios.length %> comentario<%= comentarios.length === 1 ? "" : "s" %></p>
+                </div>
+            </div>
+
+            <% if (!comentarios.length) { %>
+            <div class="empty-state">
+                <span class="icono">💬</span>
+                <p>Sé el primero en comentar esta publicación.</p>
+            </div>
+            <% } %>
+
+            <% comentarios.forEach((comentario) => { %>
+            <%- include("partials/comentario", {
+                comentario: comentario,
+                miTipo: miReaccionComentarios[String(comentario._id)],
+                conteo: conteosComentarios[String(comentario._id)] || { like: 0, love: 0, util: 0, total: 0 }
+            }) %>
+            <% }) %>
+
+            <form method="POST" action="/publicacion/<%= publicacion._id %>/comentario" class="form-comentario">
+                <div class="form-group">
+                    <label for="contenido">Escribe un comentario</label>
+                    <textarea id="contenido" name="contenido" class="form-control" rows="3" maxlength="2000" placeholder="Comparte tu opinión..." required></textarea>
+                </div>
+                <div class="acciones-form">
+                    <button type="submit" class="btn btn-primary">Comentar</button>
+                </div>
+            </form>
+        </section>
+    </section>
+
+    <aside class="sidebar">
+        <div class="panel-lateral mini-perfil">
+            <span class="avatar avatar-lg">
+                <% if (publicacion.autor.avatar) { %><img src="<%= publicacion.autor.avatar %>" alt=""><% } else { %><%= iniciales(publicacion.autor.nombre) %><% } %>
+            </span>
+            <h3><%= publicacion.autor.nombre %></h3>
+            <p class="texto-suave">@<%= publicacion.autor.nombre_usuario %></p>
+            <a href="/perfil/<%= publicacion.autor.id_usuario %>" class="btn btn-secondary btn-sm">Ver perfil</a>
+        </div>
+
+        <div class="panel-lateral">
+            <h3>Resumen</h3>
+            <div class="stat-mini"><span>Reacciones</span><strong><%= conteoPublicacion.total %></strong></div>
+            <div class="stat-mini"><span>Comentarios</span><strong><%= comentarios.length %></strong></div>
+            <div class="stat-mini"><span>Tipo</span><strong><%= publicacion.tipo === "resena" ? "Reseña" : "Publicación" %></strong></div>
+            <div class="stat-mini"><span>Publicado</span><strong><%= fmtFechaCorta(publicacion.creado_en) %></strong></div>
+        </div>
+
+        <% if (publicacion.producto && publicacion.producto.nombre) { %>
+        <div class="panel-lateral">
+            <h3>Producto</h3>
+            <p><strong>🍷 <%= publicacion.producto.nombre %></strong></p>
+            <% if (publicacion.resena) { %>
+            <p class="texto-suave">Calificación: <%= publicacion.resena.calificacion %>/5</p>
+            <% } %>
+        </div>
+        <% } %>
+
+        <% if (publicacion.grupo && publicacion.grupo.nombre) { %>
+        <div class="panel-lateral">
+            <h3>Grupo</h3>
+            <a href="/grupo/<%= publicacion.grupo.slug %>" class="enlace-accion">👥 <%= publicacion.grupo.nombre %> →</a>
+        </div>
+        <% } %>
+    </aside>
+</div>
+
+<%- include("partials/footer") %>

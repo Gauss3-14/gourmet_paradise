@@ -1,0 +1,189 @@
+<%- include("partials/head", { title: "Pedido " + pedido.numero_pedido }) %>
+<%- include("partials/nav") %>
+
+<div class="subtitulo-acciones">
+    <a href="<%= esPropietario ? "/pedidos" : "/admin/pedidos" %>" class="enlace-volver">
+        ← Volver a <%= esPropietario ? "mis pedidos" : "pedidos" %>
+    </a>
+</div>
+
+<% if (nuevo) { %>
+<div class="alerta alerta-exito">
+    ¡Compra simulada procesada! Tu pedido fue registrado y el pago quedó aprobado.
+</div>
+<% } %>
+
+<div class="pedido-cabecera panel-lateral">
+    <div>
+        <span class="texto-suave">Pedido</span>
+        <h2><%= pedido.numero_pedido %></h2>
+        <div class="pedido-meta">
+            <span>📅 <%= fmtFecha(pedido.fecha_pedido) %></span>
+            <span>💳 <%= pedido.pagos && pedido.pagos[0] ? pedido.pagos[0].metodo_pago : "Sin pago" %></span>
+            <span>📦 <%= pedido.tipo_entrega || "delivery" %></span>
+        </div>
+    </div>
+    <div class="pedido-cabecera-estado">
+        <span class="badge-estado <%= claseEstadoPedido(pedido.estado_pedido) %>"><%= etiquetaEstadoPedido(pedido.estado_pedido) %></span>
+        <strong class="pedido-total">S/ <%= pedido.total_num.toFixed(2) %></strong>
+    </div>
+</div>
+
+<div class="layout-social">
+    <section class="columna-principal">
+        <div class="panel-lateral">
+            <div class="titulo-seccion">
+                <div>
+                    <h2>Productos del pedido</h2>
+                    <p class="subtitulo"><%= items.length %> línea<%= items.length === 1 ? "" : "s" %> de compra</p>
+                </div>
+                <% if (pedido.estado_pedido === "ENTREGADO" && esPropietario) { %>
+                <a class="btn btn-primary btn-sm" href="/publicacion/nueva?tipo=resena&producto=<%= items[0].id_producto %>">Escribir reseña</a>
+                <% } %>
+            </div>
+
+            <div class="tabla-contenedor tabla-contenedor-cards">
+                <table class="tabla-pedido">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Presentación</th>
+                            <th>Cantidad</th>
+                            <th>Precio</th>
+                            <th>Subtotal</th>
+                            <% if (pedido.estado_pedido === "ENTREGADO" && esPropietario) { %><th>Postventa</th><% } %>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% items.forEach((item) => { %>
+                        <tr>
+                            <td>
+                                <% if (item.producto_slug) { %>
+                                <a href="/producto/<%= item.producto_slug %>"><strong><%= item.nombre_producto %></strong></a>
+                                <% } else { %>
+                                <strong><%= item.nombre_producto %></strong>
+                                <% } %>
+                                <div class="texto-suave"><code><%= item.sku %></code></div>
+                            </td>
+                            <td data-label="Presentación"><%= item.presentacion %></td>
+                            <td data-label="Cantidad"><%= item.cantidad %></td>
+                            <td data-label="Precio">S/ <%= item.precio_unitario_num.toFixed(2) %></td>
+                            <td data-label="Subtotal"><strong>S/ <%= item.subtotal_linea_num.toFixed(2) %></strong></td>
+                            <% if (pedido.estado_pedido === "ENTREGADO" && esPropietario) { %>
+                            <td data-label="Postventa">
+                                <% if (item.ya_resenada) { %>
+                                <a class="btn btn-secondary btn-sm" href="/resenas?producto=<%= item.id_producto %>">Ver reseña</a>
+                                <% } else { %>
+                                <a class="btn btn-primary btn-sm" href="/publicacion/nueva?tipo=resena&producto=<%= item.id_producto %>">Reseñar</a>
+                                <% } %>
+                            </td>
+                            <% } %>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel-lateral">
+            <h3>Historial del pedido</h3>
+            <div class="timeline">
+                <% (pedido.historial_estados || []).slice().reverse().forEach((evento) => { %>
+                <div class="timeline-item">
+                    <span class="timeline-dot"></span>
+                    <div>
+                        <strong><%= etiquetaEstadoPedido(evento.estado) %></strong>
+                        <div class="texto-suave"><%= fmtFecha(evento.fecha) %> · <%= evento.usuario || "sistema" %></div>
+                        <% if (evento.comentario) { %><p><%= evento.comentario %></p><% } %>
+                    </div>
+                </div>
+                <% }) %>
+            </div>
+        </div>
+    </section>
+
+    <aside class="sidebar">
+        <div class="panel-lateral">
+            <h3>Resumen</h3>
+            <div class="stat-mini"><span>Subtotal</span><strong>S/ <%= pedido.subtotal_num.toFixed(2) %></strong></div>
+            <div class="stat-mini"><span>Descuento</span><strong>- S/ <%= pedido.descuento_num.toFixed(2) %></strong></div>
+            <div class="stat-mini"><span>Envío</span><strong>S/ <%= pedido.costo_envio_num.toFixed(2) %></strong></div>
+            <div class="stat-mini total-linea"><span>Total</span><strong>S/ <%= pedido.total_num.toFixed(2) %></strong></div>
+            <% if (pedido.cupon && pedido.cupon.codigo) { %>
+            <p class="form-ayuda">Cupón: <span class="chip chip-verificado"><%= pedido.cupon.codigo %></span></p>
+            <% } %>
+        </div>
+
+        <div class="panel-lateral">
+            <h3>Entrega</h3>
+            <p>
+                <strong><%= pedido.direccion_envio.direccion_linea1 %></strong><br>
+                <span class="texto-suave">
+                    <%= pedido.direccion_envio.distrito %>, <%= pedido.direccion_envio.ciudad %>
+                    <% if (pedido.direccion_envio.referencia) { %> · <%= pedido.direccion_envio.referencia %><% } %>
+                </span>
+            </p>
+            <% if (pedido.notas) { %><p class="form-ayuda">Nota: <%= pedido.notas %></p><% } %>
+        </div>
+
+        <% if (!esPropietario || puedeGestionar) { %>
+        <div class="panel-lateral">
+            <h3>Cliente</h3>
+            <p>
+                <strong><%= pedido.usuario.nombre %></strong><br>
+                <span class="texto-suave"><%= pedido.usuario.email %></span>
+            </p>
+            <div class="stat-mini"><span>ID cliente</span><strong>#<%= pedido.usuario.id_usuario %></strong></div>
+        </div>
+        <% } %>
+
+        <div class="panel-lateral">
+            <h3>Acciones</h3>
+            <% if (puedeEntregar) { %>
+            <form method="POST" action="/pedido/<%= pedido._id %>/entregar" class="accion-pedido">
+                <button type="submit" class="btn btn-success btn-block">Confirmar recepción (demo)</button>
+            </form>
+            <% } %>
+
+            <% if (pedido.estado_pedido === "ENTREGADO" && esPropietario) { %>
+            <a href="/soporte/nuevo?pedido=<%= pedido._id %>" class="btn btn-secondary btn-block">Abrir ticket de este pedido</a>
+            <% } %>
+
+            <% if (puedeReordenar) { %>
+            <form method="POST" action="/pedido/<%= pedido._id %>/reordenar" class="accion-pedido">
+                <button type="submit" class="btn btn-secondary btn-block">Volver a comprar</button>
+            </form>
+            <% } %>
+
+            <% if (!puedeEntregar && pedido.estado_pedido !== "ENTREGADO" && pedido.estado_pedido !== "CANCELADO") { %>
+            <p class="form-ayuda">La recepción se habilita cuando el pedido está pagado, en preparación o enviado.</p>
+            <% } %>
+        </div>
+
+        <% if (puedeGestionar) { %>
+        <div class="panel-lateral">
+            <h3>Gestión administrativa</h3>
+            <form method="POST" action="/admin/pedido/<%= pedido._id %>/estado" class="form-estado">
+                <div class="form-group">
+                    <label for="estado">Cambiar estado</label>
+                    <select id="estado" name="estado" class="form-control">
+                        <% estadosPedido.forEach((estado) => { %>
+                        <option value="<%= estado %>" <%= pedido.estado_pedido === estado ? "selected" : "" %>><%= etiquetaEstadoPedido(estado) %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-sm" <%= pedido.estado_pedido === "CANCELADO" ? "disabled" : "" %>>
+                    Actualizar estado
+                </button>
+                <% if (pedido.estado_pedido === "CANCELADO") { %>
+                <p class="form-ayuda">El pedido está cancelado; su stock ya fue repuesto.</p>
+                <% } else { %>
+                <p class="form-ayuda">Si cancelas, el stock se repone y el pago se marca como reembolsado.</p>
+                <% } %>
+            </form>
+        </div>
+        <% } %>
+    </aside>
+</div>
+
+<%- include("partials/footer") %>

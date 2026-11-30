@@ -10,10 +10,19 @@ const usuarioSchema = new Schema(
     { _id: false, versionKey: false }
 );
 
+const pedidoSchema = new Schema(
+    {
+        id_pedido: { type: Number },
+        numero_pedido: { type: String }
+    },
+    { _id: false, versionKey: false }
+);
+
 const ticketsSoporteSchema = new Schema(
     {
         numero_ticket: { type: String },
         usuario: { type: usuarioSchema },
+        pedido: { type: pedidoSchema, default: null },
         asunto: { type: String },
         categoria: { type: String, enum: ["cuenta", "otro", "pago", "pedido", "producto"] },
         prioridad: { type: String, enum: ["alta", "baja", "media", "urgente"] },

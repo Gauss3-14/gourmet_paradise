@@ -12,7 +12,7 @@ const referenciaSchema = new Schema(
 const notificacionesSchema = new Schema(
     {
         usuario_id: { type: Number },
-        tipo: { type: String, enum: ["reaccion", "comentario", "grupo", "soporte"] },
+        tipo: { type: String, enum: ["reaccion", "comentario", "grupo", "soporte", "pedido"] },
         titulo: { type: String },
         mensaje: { type: String },
         referencia: { type: referenciaSchema },

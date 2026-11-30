@@ -1,6 +1,11 @@
-# Gourmet Paradise API
+# Gourmet Paradise
 
-Backend REST del proyecto Gourmet Paradise (Node.js + Express + Mongoose + MongoDB).
+Aplicación web del proyecto Gourmet Paradise:
+
+- **Backend REST:** Node.js + Express + Mongoose + MongoDB.
+- **Frontend server-side:** Express + EJS, con el diseño visual heredado del proyecto PHP original.
+- **Módulo postventa tipo red social:** feed, publicaciones, reseñas, comentarios, reacciones, grupos, notificaciones y tickets de soporte.
+- **Sesiones persistidas en MongoDB** (colección `sesiones`).
 
 ## Requisitos
 
@@ -35,7 +40,7 @@ publicaciones, comentarios, reacciones, grupos, miembros_grupo,
 notificaciones, tickets_soporte, mensajes_ticket
 ```
 
-No importar `reporte_incidencias.json` (es un reporte de validacion, no una coleccion).
+No importar `reporte_incidencias.json` (es un reporte de validación, no una colección).
 
 ## Ejecutar la app localmente (sin Docker)
 
@@ -46,7 +51,7 @@ npm install
 npm start
 ```
 
-La API queda en http://localhost:3000.
+La aplicación queda en http://localhost:3000.
 
 ## Variables de entorno
 
@@ -54,14 +59,124 @@ La API queda en http://localhost:3000.
 | --- | --- |
 | `PORT` | `3000` |
 | `MONGO_URI` | `mongodb://localhost:27019/gourmet_paradise_db` |
+| `SESSION_SECRET` | `gourmet-paradise-demo-secret` |
+| `CLAVE_DEMO` | `123456` |
 
 En Docker Compose, `MONGO_URI` se define como `mongodb://database:27017/gourmet_paradise_db`.
 
-## Endpoints
+---
+
+# Frontend
+
+## Acceso
+
+Abrir http://localhost:5000 e ingresar con una de las cuentas demo. La pantalla de login permite elegir el tipo de usuario:
+
+| Tipo | Correo | Contraseña |
+| --- | --- | --- |
+| Cliente | `beatriz.peralta@correo-demo.com` | `123456` |
+| Administrador | `admin.montenegro@ficticiomail.com` | `123456` |
+
+Todas las cuentas de `usuarios` usan la contraseña demo `123456` (autenticación simplificada para el proyecto, sin bcrypt).
+
+- **Cliente:** entra a `/catalogo` (tienda). Desde ahí puede comprar, ver sus pedidos y pasar a la comunidad o al soporte.
+- **Administrador:** entra a `/admin` y puede gestionar pedidos en `/admin/pedidos`, además de la bandeja completa de soporte.
+- Los usuarios con permisos `tickets.ver` / `tickets.responder` (roles de soporte, logística y sommelier) también ven todos los tickets.
+- Los usuarios con permisos `pedidos.ver` / `pedidos.actualizar_estado` (logística y soporte) acceden a la bandeja de pedidos.
+
+## Flujo completo: venta + postventa
+
+1. Login como Cliente → `/catalogo`.
+2. Elegir un producto y una presentación, y agregarla al carrito.
+3. En `/carrito`, ajustar cantidades y aplicar un cupón.
+4. Confirmar el checkout con dirección y método de pago simulado.
+5. El sistema crea el pedido como `PAGADO`, registra el pago como aprobado y descuenta stock.
+6. En `/pedido/:id`, el cliente confirma la recepción y el pedido pasa a `ENTREGADO`.
+7. Desde el pedido entregado puede:
+   - Escribir una reseña del producto (`compra_verificada = true`).
+   - Abrir un ticket de soporte asociado al pedido.
+   - Volver a comprar los mismos productos.
+8. El administrador/logística puede cambiar estados en `/admin/pedidos`; si cancela, se repone el stock y el pago se marca como reembolsado.
+
+Cupones demo:
+
+| Código | Beneficio | Compra mínima |
+| --- | --- | --- |
+| `BIENVENIDA2026` | 15% de descuento | S/ 60.00 |
+| `ENVIOGRATIS70` | S/ 12.00 de descuento | S/ 70.00 |
+
+El pago es **simulado**: no se conecta a una pasarela real.
+
+## Páginas
+
+| Ruta | Descripción |
+| --- | --- |
+| `/login` | Ingreso como Cliente o Administrador |
+| `/catalogo` | Catálogo con búsqueda, categoría, orden y paginación |
+| `/producto/:slug` | Detalle, presentaciones, stock, reseñas y publicaciones relacionadas |
+| `/carrito` | Carrito, cupón, dirección y checkout simulado |
+| `/pedidos` | Historial de pedidos del cliente |
+| `/pedido/:id` | Detalle, historial, confirmación de recepción, reseña, ticket y recompra |
+| `/comunidad` | Feed con tabs: Todo, Reseñas, Grupos y Mis publicaciones |
+| `/publicacion/nueva` | Crear publicación o reseña de producto |
+| `/publicacion/:id` | Detalle, comentarios y reacciones |
+| `/grupos` | Listado de grupos y membresías |
+| `/grupo/:slug` | Detalle del grupo, reglas, miembros y publicaciones |
+| `/notificaciones` | Bandeja con filtro de no leídas |
+| `/soporte` | Tickets propios (o todos, para staff) |
+| `/soporte/nuevo` | Crear ticket, opcionalmente asociado a un pedido |
+| `/soporte/:id` | Hilo de mensajes y gestión de estado |
+| `/resenas` | Reseñas con filtros por producto y calificación |
+| `/perfil` y `/perfil/:id` | Perfil, publicaciones, reseñas, grupos y compras |
+| `/admin` | Panel con métricas de ventas, pedidos, comunidad y stock bajo |
+| `/admin/pedidos` | Bandeja administrativa de pedidos y cambios de estado |
+
+## Funcionalidades
+
+- Catálogo con búsqueda, filtros por categoría, orden por precio/nombre/novedad y stock.
+- Carrito en sesión MongoDB (`connect-mongo`), con actualización de cantidades y validación de stock.
+- Cupones con validación de vigencia, compra mínima, porcentaje o monto fijo.
+- Checkout simulado con dirección guardada o nueva, pago aprobado y descuento de stock.
+- Pedidos con número `GP-AAAA-XXXXXX`, historial de estados, pago, cupón y dirección.
+- Confirmación de recepción por el cliente y notificaciones de pedido.
+- Panel de pedidos para admin/logística, con cambio de estado y cancelación con reposición de stock.
+- Reseñas verificadas calculadas con pedidos `ENTREGADO`.
+- Tickets vinculados a un pedido (`tickets_soporte.pedido`).
+- Feed paginado con reacciones (👍 ❤️ 💡) y comentarios.
+- Toggle de reacciones: crear, cambiar o quitar; los contadores se recalculan desde la colección `reacciones`.
+- Creación de publicaciones y reseñas; las reseñas se vinculan en ambas direcciones (`publicaciones.resena_id` ↔ `resenas.id_publicacion`).
+- Actualización del resumen de reseñas del producto.
+- Membresías de grupos con contador sincronizado.
+- Notificaciones automáticas por reacciones, comentarios, grupos, soporte y pedidos.
+- Tickets con número secuencial `TK-AAAA-XXXXXX`, hilo de mensajes, notas internas y cambio de estado.
+- Sesiones y datos persistidos en MongoDB.
+
+## Estructura del frontend
+
+```
+src/
+├── index.js                 # Express, EJS, sesiones, montaje de rutas
+├── routes/
+│   ├── index.routes.js      # API REST /api
+│   └── web.routes.js        # Rutas de páginas y acciones POST
+├── web/
+│   ├── auth.js              # Login/logout y permisos
+│   ├── queries.js           # Consultas de comunidad y postventa
+│   ├── actions.js           # Mutaciones sociales y tickets
+│   ├── shopQueries.js       # Catálogo, carrito, cupones y pedidos
+│   ├── shopActions.js       # Carrito, checkout, entrega y estados
+│   └── helpers.js           # Fechas, decimales, badges, flash
+├── views/                   # Plantillas EJS (tienda, pedidos y comunidad)
+└── public/css/estilo.css    # Diseño base + estilos de tienda y postventa
+```
+
+---
+
+# API REST
 
 Base: `/api/<coleccion>`. Todas las colecciones exponen el mismo CRUD:
 
-| Metodo | Ruta | Accion |
+| Método | Ruta | Acción |
 | --- | --- | --- |
 | GET | `/api/<coleccion>` | Listar documentos |
 | GET | `/api/<coleccion>/:id` | Obtener uno por id |
@@ -69,16 +184,17 @@ Base: `/api/<coleccion>`. Todas las colecciones exponen el mismo CRUD:
 | PUT | `/api/<coleccion>/:id` | Actualizar |
 | DELETE | `/api/<coleccion>/:id` | Eliminar |
 
-Ademas: `GET /` (info), `GET /health` (estado de la app y la DB).
+Además: `GET /health` (estado de la app y la DB).
 
-### Colecciones e tipo de `_id`
+### Colecciones y tipo de `_id`
 
-| `_id` numerico | `_id` ObjectId |
+| `_id` numérico | `_id` ObjectId |
 | --- | --- |
 | roles, categorias, marcas, cupones, usuarios, productos, pedidos, resenas | publicaciones, comentarios, reacciones, grupos, miembros_grupo, notificaciones, tickets_soporte, mensajes_ticket |
 
-- En colecciones con `_id` numerico, el `POST` calcula el siguiente entero automaticamente.
+- En colecciones con `_id` numérico, el `POST` calcula el siguiente entero automáticamente.
 - En colecciones con `_id` ObjectId, el `_id` lo genera MongoDB.
+- La colección `sesiones` la administra `connect-mongo` y no forma parte del modelo de datos.
 
 ### Ejemplos
 

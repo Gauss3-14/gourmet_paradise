@@ -1,0 +1,184 @@
+<%- include("partials/head", { title: "Carrito" }) %>
+<%- include("partials/nav") %>
+
+<div class="titulo-seccion">
+    <div>
+        <h2>Mi carrito</h2>
+        <p class="subtitulo">Revisa tus productos antes de confirmar la compra simulada</p>
+    </div>
+    <a href="/catalogo" class="btn btn-secondary">← Seguir comprando</a>
+</div>
+
+<% if (!items.length) { %>
+<div class="empty-state">
+    <span class="icono">🛒</span>
+    <p>Tu carrito está vacío.</p>
+    <a href="/catalogo" class="btn btn-primary">Ir a la tienda</a>
+</div>
+<%- include("partials/footer") %>
+<% } else { %>
+
+<% if (hayProblemas) { %>
+<div class="alerta alerta-error">
+    Hay productos sin stock suficiente. Ajusta las cantidades para continuar.
+</div>
+<% } %>
+
+<div class="tabla-contenedor tabla-contenedor-cards">
+    <table class="tabla-carrito">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Presentación</th>
+                <th>Precio unit.</th>
+                <th>Cantidad</th>
+                <th>Subtotal</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <% items.forEach((item) => { %>
+            <tr class="<%= item.excede_stock ? "fila-error" : "" %>">
+                <td>
+                    <a href="/producto/<%= item.slug %>"><strong><%= item.nombre_producto %></strong></a>
+                    <div class="texto-suave"><%= item.categoria %></div>
+                </td>
+                <td data-label="Presentación">
+                    <%= item.presentacion %>
+                    <div class="texto-suave"><code><%= item.sku %></code></div>
+                </td>
+                <td data-label="Precio unit.">
+                    S/ <%= item.precio_unitario.toFixed(2) %>
+                    <% if (item.precio_oferta_num > 0 && item.precio_oferta_num < item.precio_regular_num) { %>
+                    <div class="texto-suave"><s>S/ <%= item.precio_regular_num.toFixed(2) %></s></div>
+                    <% } %>
+                </td>
+                <td data-label="Cantidad">
+                    <form method="POST" action="/carrito/actualizar" class="cantidad-form">
+                        <input type="hidden" name="id_variante" value="<%= item.id_variante %>">
+                        <input type="number" name="cantidad" value="<%= item.cantidad %>" min="1" max="<%= item.stock %>" class="form-control input-cantidad">
+                        <button type="submit" class="btn btn-secondary btn-sm">Actualizar</button>
+                    </form>
+                    <div class="texto-suave">Stock: <%= item.stock %></div>
+                </td>
+                <td data-label="Subtotal"><strong>S/ <%= item.subtotal.toFixed(2) %></strong></td>
+                <td>
+                    <form method="POST" action="/carrito/actualizar">
+                        <input type="hidden" name="id_variante" value="<%= item.id_variante %>">
+                        <input type="hidden" name="accion" value="quitar">
+                        <button type="submit" class="btn btn-danger btn-sm">Quitar</button>
+                    </form>
+                </td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+
+<div class="carrito-acciones">
+    <form method="POST" action="/carrito/vaciar">
+        <button type="submit" class="btn btn-danger btn-sm">Vaciar carrito</button>
+    </form>
+    <span class="texto-suave"><%= cantidad %> unidad<%= cantidad === 1 ? "" : "es" %> en total</span>
+</div>
+
+<div class="layout-carrito">
+    <section class="panel-lateral">
+        <h3>Cupón de descuento</h3>
+        <form method="POST" action="/carrito/cupon" class="cupon-form">
+            <input type="text" name="codigo" class="form-control" placeholder="Ej. BIENVENIDA2026" value="<%= cupon ? cupon.codigo : "" %>">
+            <button type="submit" class="btn btn-primary">Aplicar</button>
+        </form>
+        <% if (cupon) { %>
+        <div class="cupon-aplicado">
+            <span class="chip chip-verificado">🎟️ <%= cupon.codigo %></span>
+            <span class="texto-suave">Descuento aplicado: -S/ <%= descuento.toFixed(2) %></span>
+        </div>
+        <% } %>
+        <% if (cuponError) { %>
+        <p class="form-ayuda texto-error"><%= cuponError %></p>
+        <% } %>
+        <p class="form-ayuda">Cupones demo: <code>BIENVENIDA2026</code> (15%), <code>ENVIOGRATIS70</code> (S/ 12).</p>
+    </section>
+
+    <section class="resumen-pago" id="checkout">
+        <h3>Detalles de entrega y pago simulado</h3>
+        <form method="POST" action="/checkout">
+            <% if (direcciones.length) { %>
+            <div class="form-group">
+                <label for="id_direccion">Dirección de envío</label>
+                <select id="id_direccion" name="id_direccion" class="form-control" required>
+                    <% direcciones.forEach((direccion) => { %>
+                    <option value="<%= direccion._id %>">
+                        <%= direccion.direccion_linea1 %> (<%= direccion.distrito %>, <%= direccion.ciudad %>)
+                        <%= direccion.es_predeterminada ? " · Predeterminada" : "" %>
+                    </option>
+                    <% }) %>
+                </select>
+            </div>
+            <% } else { %>
+            <div class="alerta alerta-exito">
+                No tienes direcciones guardadas. Completa una para tu primera entrega.
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="nueva_direccion_linea1">Dirección</label>
+                    <input type="text" id="nueva_direccion_linea1" name="nueva_direccion_linea1" class="form-control" placeholder="Av. Los Conquistadores 850" required>
+                </div>
+                <div class="form-group">
+                    <label for="nueva_direccion_referencia">Referencia</label>
+                    <input type="text" id="nueva_direccion_referencia" name="nueva_direccion_referencia" class="form-control" placeholder="Frente al parque">
+                </div>
+                <div class="form-group">
+                    <label for="nueva_direccion_distrito">Distrito</label>
+                    <input type="text" id="nueva_direccion_distrito" name="nueva_direccion_distrito" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="nueva_direccion_ciudad">Ciudad</label>
+                    <input type="text" id="nueva_direccion_ciudad" name="nueva_direccion_ciudad" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="nueva_direccion_departamento">Departamento</label>
+                    <input type="text" id="nueva_direccion_departamento" name="nueva_direccion_departamento" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="nueva_direccion_codigo_postal">Código postal</label>
+                    <input type="text" id="nueva_direccion_codigo_postal" name="nueva_direccion_codigo_postal" class="form-control">
+                </div>
+            </div>
+            <% } %>
+
+            <div class="form-group">
+                <label for="metodo_pago">Método de pago</label>
+                <select id="metodo_pago" name="metodo_pago" class="form-control">
+                    <option value="TARJETA">Tarjeta de débito / crédito</option>
+                    <option value="YAPE">Yape</option>
+                    <option value="PLIN">Plin</option>
+                    <option value="TRANSFERENCIA">Transferencia bancaria</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="notas">Notas del pedido (opcional)</label>
+                <textarea id="notas" name="notas" class="form-control" rows="2" maxlength="500" placeholder="Indicaciones de entrega..."></textarea>
+            </div>
+
+            <div class="resumen-lineas">
+                <div class="stat-mini"><span>Subtotal</span><strong>S/ <%= subtotal.toFixed(2) %></strong></div>
+                <div class="stat-mini"><span>Descuento</span><strong>- S/ <%= descuento.toFixed(2) %></strong></div>
+                <div class="stat-mini"><span>Envío</span><strong>S/ <%= costoEnvio.toFixed(2) %></strong></div>
+                <div class="stat-mini total-linea"><span>Total</span><strong>S/ <%= total.toFixed(2) %></strong></div>
+            </div>
+
+            <button type="submit" class="btn btn-success btn-block" <%= hayProblemas ? "disabled" : "" %>>
+                Confirmar compra simulada
+            </button>
+            <p class="form-ayuda">
+                El pago es simulado: se registrará como aprobado y podrás confirmar la recepción del pedido.
+            </p>
+        </form>
+    </section>
+</div>
+
+<%- include("partials/footer") %>
+<% } %>

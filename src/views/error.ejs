@@ -1,0 +1,14 @@
+<%- include("partials/head", { title: "Error " + codigo }) %>
+<%- include("partials/nav") %>
+
+<div class="error-pagina">
+    <span class="error-codigo"><%= codigo %></span>
+    <h2><%= mensaje %></h2>
+    <% if (detalle) { %><p class="texto-suave"><code><%= detalle %></code></p><% } %>
+    <div class="nav-links">
+        <a href="<%= user ? "/comunidad" : "/login" %>" class="btn btn-primary">Volver al inicio</a>
+        <% if (user) { %><a href="/soporte" class="btn btn-secondary">Ir a soporte</a><% } %>
+    </div>
+</div>
+
+<%- include("partials/footer") %>
